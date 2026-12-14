@@ -30,7 +30,7 @@ public record ApiFootballFixturesResponse(JsonNode errors, List<Match> response)
 	}
 
 	@JsonIgnoreProperties(ignoreUnknown = true)
-	public record Team(String name, String logo) {
+	public record Team(Long id, String name, String logo) {
 	}
 
 	@JsonIgnoreProperties(ignoreUnknown = true)

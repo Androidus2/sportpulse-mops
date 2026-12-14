@@ -103,6 +103,8 @@ class FixturesServiceTests {
 		FixturesResponse response = service.getFixtures("football", DATE, ZONE);
 
 		assertEquals(2, response.competitions().size());
+		assertEquals(7L, response.competitions().getFirst().matches().getFirst().homeTeamId());
+		assertEquals(9L, response.competitions().getFirst().matches().getFirst().awayTeamId());
 		assertEquals(List.of(1L, 2L), response.competitions().getFirst().matches().stream()
 				.map(FixturesResponse.Match::id).toList());
 		assertNull(response.competitions().getFirst().matches().get(1).homeScore());
@@ -179,7 +181,7 @@ class FixturesServiceTests {
 		return """
 				{"fixture":{"id":%d,"timestamp":%d,"status":{"short":"NS","elapsed":null}},
 				 "league":{"id":%d,"name":"League","country":"Country","logo":"league.png","round":"Round 1"},
-				 "teams":{"home":{"name":"Home","logo":"home.png"},"away":{"name":"Away","logo":"away.png"}},
+				 "teams":{"home":{"id":7,"name":"Home","logo":"home.png"},"away":{"id":9,"name":"Away","logo":"away.png"}},
 				 "goals":{"home":%s,"away":null}}
 				""".formatted(id, timestamp, league, score);
 	}

@@ -57,8 +57,8 @@ class StandingsServiceTests {
 	@Test
 	void mapsValidDataAndCachesItForSixHours() throws Exception {
 		when(client.get("football", "/standings", Map.of("league", "283", "season", "2023"))).thenReturn(mapper.readTree("""
-			{"response":[{"league":{"name":"Liga I","country":"Romania","standings":[[
-			{"rank":1,"team":{"name":"FCSB"},"points":64,"goalsDiff":25,"group":"Regular Season","form":"WWDWL",
+			{"response":[{"league":{"id":283,"name":"Liga I","country":"Romania","season":2023,"standings":[[
+			{"rank":1,"team":{"id":559,"name":"FCSB"},"points":64,"goalsDiff":25,"group":"Regular Season","form":"WWDWL",
 			 "all":{"played":30,"win":19,"draw":7,"lose":4,"goals":{"for":53,"against":28}}}
 			]]}}]}
 			"""));
@@ -67,6 +67,9 @@ class StandingsServiceTests {
 		assertEquals("FCSB", row.team());
 		assertEquals(64, row.points());
 		assertEquals(53, row.goalsFor());
+		assertEquals(559, row.teamId());
+		assertEquals(283, response.standings().getFirst().leagueId());
+		assertEquals(2023, response.standings().getFirst().season());
 		assertFalse(response.stale());
 		verify(repository).save(argThat(entry -> entry.id().equals(KEY) && entry.data().equals(response)
 				&& entry.expiresAt().isAfter(Instant.now().plusSeconds(21590))

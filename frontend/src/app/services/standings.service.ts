@@ -18,6 +18,7 @@ export interface StandingRow {
   points: number;
   form: string[];
   zone?: string | null;
+  teamId?: number | null;
 }
 
 export interface StandingsTable {
@@ -25,6 +26,8 @@ export interface StandingsTable {
   country: string;
   group?: string | null;
   rows: StandingRow[];
+  leagueId?: number | null;
+  season?: number | null;
 }
 
 export interface StandingsResponse {

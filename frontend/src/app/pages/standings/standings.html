@@ -48,6 +48,14 @@
             </p>
           </div>
         </div>
+        @if (competition.leagueId) {
+          <app-favorite-star
+            type="competition"
+            [sport]="selectedSport()"
+            [itemId]="competition.leagueId"
+            [name]="competition.name"
+          />
+        }
       </div>
 
       <div class="standings-table-wrapper">
@@ -80,6 +88,14 @@
                   <div class="team-cell">
                     <span class="team-mark">{{ row.mark }}</span>
                     <span class="team-name">{{ row.team }}</span>
+                    @if (row.teamId) {
+                      <app-favorite-star
+                        type="team"
+                        [sport]="selectedSport()"
+                        [itemId]="row.teamId"
+                        [name]="row.team"
+                      />
+                    }
                   </div>
                 </td>
                 <td>{{ row.played }}</td>

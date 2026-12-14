@@ -89,6 +89,15 @@ input[aria-invalid='true'] {
   color: var(--muted);
 }
 
+.info {
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.85rem;
+}
+
 .field-error,
 .form-error {
   color: var(--live);

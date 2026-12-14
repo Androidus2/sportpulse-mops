@@ -104,7 +104,8 @@ public class FixturesService {
 		var away = match.teams().away();
 		return new FixturesResponse.Match(fixture.id(), home.name(), away.name(), home.logo(), away.logo(),
 				match.goals() == null ? null : match.goals().home(), match.goals() == null ? null : match.goals().away(),
-				Instant.ofEpochSecond(fixture.timestamp()), fixture.status().code(), fixture.status().elapsed(), null);
+				Instant.ofEpochSecond(fixture.timestamp()), fixture.status().code(), fixture.status().elapsed(), null,
+				home.id(), away.id());
 	}
 
 	private FixturesResponse mapGames(ApiSportsGamesResponse body, String sport) {
@@ -129,7 +130,8 @@ public class FixturesService {
 		var scores = game.scores();
 		return new FixturesResponse.Match(game.id(), home.name(), away.name(), home.logo(), away.logo(),
 				score(scores, "home", sport), score(scores, "away", sport), Instant.ofEpochSecond(game.timestamp()),
-				game.status().code(), null, game.status().timer() == null ? game.timer() : game.status().timer());
+				game.status().code(), null, game.status().timer() == null ? game.timer() : game.status().timer(),
+				home.id(), away.id());
 	}
 
 	private Integer score(JsonNode scores, String side, String sport) {

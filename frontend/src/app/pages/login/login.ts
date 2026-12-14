@@ -21,6 +21,7 @@ export class Login {
   protected readonly mode = signal<Mode>(
     this.route.snapshot.queryParamMap.get('mode') === 'register' ? 'register' : 'login',
   );
+  protected readonly forFavorites = this.route.snapshot.queryParamMap.get('reason') === 'favorites';
   protected readonly email = signal('');
   protected readonly password = signal('');
   protected readonly submitted = signal(false);

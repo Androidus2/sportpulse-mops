@@ -75,7 +75,8 @@ public class StandingsService {
 			for (List<ApiFootballStandingsResponse.Standing> groupStandings : league.standings()) {
 				var rows = groupStandings.stream().map(this::mapStanding).collect(Collectors.toList());
 				String groupName = groupStandings.isEmpty() ? null : groupStandings.getFirst().group();
-				tables.add(new StandingsResponse.StandingsTable(league.name(), league.country(), groupName, rows));
+				tables.add(new StandingsResponse.StandingsTable(league.name(), league.country(), groupName, rows,
+						league.id(), league.season()));
 			}
 		}
 		return new StandingsResponse(tables, Instant.now(), false);
@@ -95,7 +96,8 @@ public class StandingsService {
 		List<String> form = parseForm(standing.form());
 		String zone = mapZone(standing.description());
 		return new StandingsResponse.StandingRow(standing.rank(), teamName, mark, played, won, drawn, lost, goalsFor,
-				goalsAgainst, goalDiff, points, form, zone);
+				goalsAgainst, goalDiff, points, form, zone,
+				standing.team() != null && standing.team().id() > 0 ? standing.team().id() : null);
 	}
 
 	private List<String> parseForm(String form) {

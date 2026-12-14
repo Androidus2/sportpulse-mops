@@ -122,6 +122,15 @@
               </p>
             </div>
           </div>
+          @if (competition.id) {
+            <app-favorite-star
+              type="competition"
+              [sport]="selectedSport()"
+              [itemId]="competition.id"
+              [name]="competition.name"
+              [logo]="competition.logo"
+            />
+          }
         </header>
 
         @for (match of competition.matches; track match.id) {

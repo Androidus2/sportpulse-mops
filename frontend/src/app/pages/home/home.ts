@@ -4,6 +4,7 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 
+import { FavoriteStar } from '../../components/favorite-star/favorite-star';
 import { SPORTS } from '../../models/sport';
 import { FixturesResponse } from '../../models/fixture';
 import { isLiveMatch, MatchStatus, presentFixture } from '../../models/match-presentation';
@@ -49,7 +50,7 @@ interface ScheduleCompetition {
 
 @Component({
   selector: 'app-home',
-  imports: [MatchFilters, RouterLink],
+  imports: [FavoriteStar, MatchFilters, RouterLink],
   templateUrl: './home.html',
   styleUrl: './home.scss',
 })
