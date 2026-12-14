@@ -21,7 +21,7 @@ const FALLBACK_ZONES = [
   'Pacific/Kiritimati',
 ];
 
-function validTimezone(value: string): boolean {
+export function validTimezone(value: string): boolean {
   try {
     if (!value) return false;
     new Intl.DateTimeFormat('en-US', { timeZone: value });
@@ -53,6 +53,7 @@ export class TimezoneService {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   readonly detectedTimeZone = detectedTimezone();
   private readonly preference = signal<string | null>(this.readStoredPreference());
+  readonly manualPreference = this.preference.asReadonly();
   readonly selectedValue = computed(() => this.preference() ?? '');
   readonly timeZone = computed(() => this.preference() ?? this.detectedTimeZone);
   private readonly now = signal(new Date());

@@ -37,7 +37,7 @@ class FavoritesControllerTests {
 
 	private void loggedIn() {
 		when(auth.currentUser("token-1"))
-				.thenReturn(Optional.of(new UserAccount("u1", "ana@example.com", "$2a$", Instant.EPOCH, 0, null)));
+				.thenReturn(Optional.of(new UserAccount("u1", "ana@example.com", "$2a$", Instant.EPOCH, 0, null, null)));
 	}
 
 	@Test

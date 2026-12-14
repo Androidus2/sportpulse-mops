@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -17,6 +18,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.sportpulse.dto.auth.AuthRequest;
 import com.sportpulse.dto.auth.AuthUserResponse;
+import com.sportpulse.dto.auth.TimeZoneRequest;
+import com.sportpulse.model.UserAccount;
 import com.sportpulse.service.AuthService;
 import com.sportpulse.service.AuthService.AuthResult;
 import com.sportpulse.service.JwtService;
@@ -53,8 +56,13 @@ public class AuthController {
 
 	@GetMapping("/me")
 	public AuthUserResponse me(@CookieValue(name = SESSION_COOKIE, required = false) String token) {
-		return auth.currentUser(token).map(user -> new AuthUserResponse(user.email()))
-				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Nu sunteți autentificat."));
+		return AuthUserResponse.of(currentUser(token));
+	}
+
+	@PutMapping("/me/timezone")
+	public AuthUserResponse updateTimeZone(@CookieValue(name = SESSION_COOKIE, required = false) String token,
+			@RequestBody TimeZoneRequest request) {
+		return AuthUserResponse.of(auth.updateTimeZone(currentUser(token), request.timeZone()));
 	}
 
 	@ExceptionHandler(ResponseStatusException.class)
@@ -62,10 +70,15 @@ public class AuthController {
 		return ProblemDetail.forStatusAndDetail(exception.getStatusCode(), exception.getReason());
 	}
 
+	private UserAccount currentUser(String token) {
+		return auth.currentUser(token)
+				.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Nu sunteți autentificat."));
+	}
+
 	private ResponseEntity<AuthUserResponse> withSession(HttpStatus status, AuthResult result) {
 		return ResponseEntity.status(status)
 				.header(HttpHeaders.SET_COOKIE, cookie(result.token(), JwtService.SESSION_LENGTH.toSeconds()).toString())
-				.body(new AuthUserResponse(result.user().email()));
+				.body(AuthUserResponse.of(result.user()));
 	}
 
 	private ResponseCookie cookie(String value, long maxAgeSeconds) {

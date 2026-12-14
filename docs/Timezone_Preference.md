@@ -32,3 +32,20 @@ Testele verifică persistența, revenirea la detectare automată, stocarea bloca
 Chrome izolat, cu API-Sports real: 91 meciuri de fotbal, 146 de baschet și 19 de hochei pentru 09.11.2026 în `America/New_York`; toate aveau kickoff-ul în ziua selectată în acel fus. Verificate: schimbarea orei în pagina meciului fără refetch, preferință păstrată la reîncărcarea unui URL direct, „Azi” = 10.11.2026 în `Pacific/Kiritimati`, revenire la fusul detectat și aspect mobil.
 
 Instrument: OpenAI Codex. Solicitare: continuarea Sprintului în PR separat după acceptarea PR #5, cu preferință locală aprobată anterior. Rezultat: serviciu comun de fus orar, selector, integrare și teste. Validarea manuală și code review de către echipă rămân în așteptare; SCRUM-12 nu poate fi declarat integral Done cât timp partea de autentificare din AC4 este în așteptare.
+
+## SCRUM-25 – Preferința pentru utilizatorii autentificați
+
+Decizie (14.12.2026): fusul orar al unui utilizator autentificat se salvează în cont și se sincronizează între dispozitive.
+
+| Situație | Comportament |
+|---|---|
+| Vizitator | Ca înainte: preferință doar în browser (`localStorage`). |
+| Autentificare, contul are un fus salvat | Fusul din cont se aplică și înlocuiește alegerea din browser. „Automat” în cont readuce browserul la fusul detectat. |
+| Autentificare, contul nu are fus | Alegerea curentă din browser (sau „Automat”) se copiază în cont. |
+| Schimbare în timp ce sunteți autentificat | Se salvează imediat în cont (`PUT /api/auth/me/timezone`) și în browser. Mesajul de sub selector: „Salvat în contul dvs.”. |
+| Delogare | Alegerea rămâne în browserul curent; schimbările ulterioare nu mai ajung în cont. |
+| Salvarea în cont eșuează | Alegerea rămâne aplicată local; mesajul „Preferința nu a putut fi salvată în cont.”. |
+
+Contul păstrează un nume de zonă IANA sau `auto`. Serverul acceptă doar zonele din `ZoneId.getAvailableZoneIds()` și modifică doar câmpul `timeZone`.
+
+Conversia orelor (inclusiv schimbarea zilei și ora de vară/iarnă) este cea existentă din SCRUM-12 și rămâne acoperită de testele de mai sus. Teste noi: `timezone-account-sync.service.spec.ts`, `timezone-selector.spec.ts`, `AuthServiceTests`, `AuthControllerTests`, `AuthFlowIntegrationTests`.

@@ -2,6 +2,7 @@ package com.sportpulse.service;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 import java.nio.charset.StandardCharsets;
@@ -49,7 +50,7 @@ class AuthServiceTests {
 	}
 
 	private UserAccount existing(int failures, Instant lockedUntil) {
-		var user = new UserAccount("u1", "ana@example.com", BCRYPT.encode(PASSWORD), NOW, failures, lockedUntil);
+		var user = new UserAccount("u1", "ana@example.com", BCRYPT.encode(PASSWORD), NOW, failures, lockedUntil, null);
 		when(users.findByEmail("ana@example.com")).thenReturn(Optional.of(user));
 		when(users.findById("u1")).thenReturn(Optional.of(user));
 		return user;
@@ -194,5 +195,27 @@ class AuthServiceTests {
 		serviceAt(NOW).logout(null);
 		serviceAt(NOW).logout("garbage");
 		verifyNoInteractions(revoked);
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "Europe/Bucharest", "America/St_Johns", "auto" })
+	void theTimeZoneIsSavedOnTheAccountOnly(String zone) {
+		var user = existing(2, null);
+		var updated = serviceAt(NOW).updateTimeZone(user, zone);
+		assertEquals(zone, updated.timeZone());
+		var update = ArgumentCaptor.forClass(org.springframework.data.mongodb.core.query.Update.class);
+		verify(mongo).updateFirst(any(org.springframework.data.mongodb.core.query.Query.class), update.capture(),
+				eq(UserAccount.class));
+		var set = update.getValue().getUpdateObject().get("$set", org.bson.Document.class);
+		assertEquals(java.util.Set.of("timeZone"), set.keySet());
+		assertEquals(zone, set.getString("timeZone"));
+	}
+
+	@Test
+	void emptyMeansAutomaticAndUnknownZonesAreRejected() {
+		var user = existing(0, null);
+		assertEquals("auto", serviceAt(NOW).updateTimeZone(user, "").timeZone());
+		assertEquals(HttpStatus.BAD_REQUEST, statusOf(() -> serviceAt(NOW).updateTimeZone(user, "Mars/Olympus")));
+		assertEquals(HttpStatus.BAD_REQUEST, statusOf(() -> serviceAt(NOW).updateTimeZone(user, "+03:00")));
 	}
 }
