@@ -13,6 +13,7 @@ export class AuthService {
 
   readonly user = computed(() => this.state() ?? null);
   readonly isAuthenticated = computed(() => !!this.state());
+  readonly isAdmin = computed(() => !!this.state()?.admin);
 
   ensureLoaded(): Observable<AuthUser | null> {
     const current = this.state();

@@ -1,0 +1,97 @@
+<section class="usage-page">
+  <div class="page-heading">
+    <div>
+      <p class="eyebrow">ADMINISTRARE</p>
+      <h1>Consum API-Sports</h1>
+      <p class="muted">
+        Cereri pe zi UTC, din contorul intern, comparate cu /status de la API-Sports.
+      </p>
+    </div>
+    <button type="button" class="refresh-btn" (click)="refresh()" [disabled]="state().loading">
+      Actualizează
+    </button>
+  </div>
+
+  @if (state().loading && !state().data) {
+    <p class="notice" role="status">Se încarcă consumul…</p>
+  } @else if (state().error; as message) {
+    <p class="notice" role="alert">{{ message }}</p>
+  } @else if (state().data; as report) {
+    @for (sport of warnings(); track sport.sport) {
+      <p class="warning" role="alert">
+        Atenție: {{ sportLabel(sport.sport) }} a folosit {{ sport.percentUsed }}% din limita zilnică
+        ({{ report.warningPercent }}% este pragul de avertizare).
+      </p>
+    }
+
+    <div class="sport-grid">
+      @for (sport of report.sports; track sport.sport) {
+        <article
+          class="sport-card"
+          [class.over]="sport.warning"
+          [attr.aria-label]="sportLabel(sport.sport)"
+        >
+          <header>
+            <h2>{{ sportLabel(sport.sport) }}</h2>
+            <span class="percent">{{ sport.percentUsed }}%</span>
+          </header>
+
+          <div
+            class="meter"
+            role="meter"
+            [attr.aria-valuenow]="sport.percentUsed"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-label]="'Consum azi ' + sportLabel(sport.sport)"
+          >
+            <span [style.width.%]="sport.percentUsed > 100 ? 100 : sport.percentUsed"></span>
+          </div>
+
+          <dl>
+            <div>
+              <dt>Folosite azi (contor intern)</dt>
+              <dd data-testid="used">{{ sport.usedToday }}</dd>
+            </div>
+            <div>
+              <dt>Raportate de API-Sports</dt>
+              <dd data-testid="provider">{{ sport.providerUsedToday ?? '—' }}</dd>
+            </div>
+            <div>
+              <dt>Rămase</dt>
+              <dd data-testid="remaining">{{ sport.remaining }}</dd>
+            </div>
+            <div>
+              <dt>Limită zilnică</dt>
+              <dd>
+                {{ sport.dailyLimit }}
+                <small>{{ sport.limitFromProvider ? 'din /status' : 'implicită' }}</small>
+              </dd>
+            </div>
+          </dl>
+
+          @if (sport.providerError) {
+            <p class="note">{{ sport.providerError }} Se folosește doar contorul intern.</p>
+          } @else if (countsDiffer(sport)) {
+            <p class="note">
+              Contorul intern diferă de API-Sports. Diferența poate veni din cereri făcute cu
+              aceeași cheie din alt loc. Procentul folosește valoarea mai mare.
+            </p>
+          }
+
+          <h3>Ultimele 7 zile</h3>
+          <ol class="days">
+            @for (day of sport.days; track day.date) {
+              <li [attr.aria-label]="dayLabel(day) + ': ' + day.requests + ' cereri'">
+                <span class="bar"><span [style.height.%]="barHeight(day, sport)"></span></span>
+                <strong>{{ day.requests }}</strong>
+                <small>{{ dayLabel(day) }}</small>
+              </li>
+            }
+          </ol>
+        </article>
+      }
+    </div>
+
+    <p class="muted">Generat la {{ timezone.formatDateTime(report.generatedAt) }}.</p>
+  }
+</section>

@@ -33,4 +33,16 @@ describe('App', () => {
     expect(header.querySelector('button.auth-link')?.textContent).toContain('Delogare');
     expect(header.querySelector('a[href="/login"]')).toBeNull();
   });
+
+  it('shows the Admin link only to admins', async () => {
+    const fixture = TestBed.createComponent(App);
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/auth/me')
+      .flush({ email: 'boss@example.com', timeZone: 'auto', admin: true });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('header a[href="/admin/api-usage"]')?.textContent).toContain(
+      'Admin',
+    );
+  });
 });

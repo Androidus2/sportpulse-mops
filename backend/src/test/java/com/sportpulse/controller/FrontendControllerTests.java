@@ -19,7 +19,7 @@ class FrontendControllerTests {
 	@ParameterizedTest
 	@ValueSource(strings = { "/", "/standings", "/favorites", "/login", "/matches/42",
 			"/matches/football/42", "/matches/basketball/42", "/matches/hockey/42",
-			"/teams/football/559", "/teams/hockey/7" })
+			"/teams/football/559", "/teams/hockey/7", "/admin/api-usage" })
 	void directFrontendLinksForwardToTheAngularEntryPoint(String path) throws Exception {
 		mvc.perform(get(path)).andExpect(status().isOk()).andExpect(forwardedUrl("/index.html"));
 	}

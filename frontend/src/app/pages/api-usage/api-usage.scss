@@ -1,0 +1,193 @@
+.usage-page {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.page-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  color: var(--accent);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+}
+
+h1 {
+  margin: 0 0 0.4rem;
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  letter-spacing: -0.055em;
+}
+
+h2,
+h3 {
+  margin: 0;
+}
+
+h2 {
+  font-size: 1.05rem;
+}
+
+h3 {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.muted,
+small,
+dt {
+  color: var(--muted);
+}
+
+.muted {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+small {
+  font-size: 0.72rem;
+}
+
+.refresh-btn {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.6rem 0.9rem;
+  background: var(--bg-surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.notice,
+.warning,
+.note {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+}
+
+.notice {
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+}
+
+.warning {
+  border: 1px solid var(--live);
+  background: rgb(255 98 107 / 12%);
+  color: var(--live);
+  font-weight: 650;
+}
+
+.note {
+  background: var(--bg-elevated);
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.sport-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.sport-card {
+  display: grid;
+  gap: 0.8rem;
+  padding: 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-surface);
+}
+
+.sport-card.over {
+  border-color: var(--live);
+}
+
+.sport-card header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.percent {
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.over .percent {
+  color: var(--live);
+}
+
+.meter {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+
+.over .meter span {
+  background: var(--live);
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+dt {
+  font-size: 0.72rem;
+}
+
+dd {
+  margin: 0.15rem 0 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.days li {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  font-size: 0.75rem;
+}
+
+.bar {
+  display: flex;
+  width: 100%;
+  height: 56px;
+  align-items: flex-end;
+  border-radius: 6px;
+  background: var(--bg-elevated);
+}
+
+.bar span {
+  display: block;
+  width: 100%;
+  min-height: 2px;
+  border-radius: 6px;
+  background: var(--blue);
+}

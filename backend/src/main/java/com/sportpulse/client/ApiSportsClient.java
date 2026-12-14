@@ -59,6 +59,24 @@ public class ApiSportsClient {
 		return root;
 	}
 
+	/**
+	 * Reads the provider's /status for one sport. API-Sports does not count /status against the daily
+	 * quota, so it is not recorded in the internal counter either.
+	 */
+	public JsonNode status(String sport) throws Exception {
+		if (config.getApiKey() == null || config.getApiKey().isBlank()) {
+			throw new IllegalStateException("API-Sports key is missing");
+		}
+		var uri = UriComponentsBuilder.newInstance().scheme("https").host(config.getHost(sport)).path("/status")
+				.build().toUri();
+		HttpHeaders headers = new HttpHeaders();
+		headers.set("x-apisports-key", config.getApiKey());
+		headers.set("Accept", "application/json");
+		String raw = restTemplate.exchange(uri, HttpMethod.GET, new HttpEntity<Void>(headers), String.class).getBody();
+		if (raw == null) throw new IllegalStateException("Empty provider response");
+		return objectMapper.readTree(raw);
+	}
+
 	private void validate(JsonNode body) {
 		if (body == null) throw new IllegalStateException("Empty provider response");
 		var errors = body.path("errors");
