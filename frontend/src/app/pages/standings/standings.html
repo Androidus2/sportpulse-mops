@@ -87,7 +87,13 @@
                 <td class="col-team">
                   <div class="team-cell">
                     <span class="team-mark">{{ row.mark }}</span>
-                    <span class="team-name">{{ row.team }}</span>
+                    @if (row.teamId) {
+                      <a class="team-name" [routerLink]="['/teams', selectedSport(), row.teamId]">{{
+                        row.team
+                      }}</a>
+                    } @else {
+                      <span class="team-name">{{ row.team }}</span>
+                    }
                     @if (row.teamId) {
                       <app-favorite-star
                         type="team"

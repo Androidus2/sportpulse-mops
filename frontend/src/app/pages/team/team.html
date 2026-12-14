@@ -1,0 +1,123 @@
+<section class="team-page">
+  <a class="back-link" routerLink="/">← Înapoi la meciuri</a>
+
+  @if (state().loading) {
+    <p class="notice" role="status">Se încarcă datele echipei…</p>
+  } @else if (state().error; as message) {
+    <div class="notice" role="alert">
+      <span>{{ message }}</span>
+      <button type="button" class="retry-btn" (click)="retry()">Reîncearcă</button>
+    </div>
+  } @else if (state().data; as team) {
+    @if (team.stale) {
+      <p class="notice" role="status">
+        Datele nu au putut fi actualizate. Se afișează ultimele date salvate la
+        {{ timezone.formatDateTime(team.updatedAt) }}.
+      </p>
+    }
+
+    <header class="team-header">
+      <div class="team-logo" aria-hidden="true">
+        @if (team.logo) {
+          <img [src]="team.logo" alt="" (error)="hideBrokenImage($event)" />
+        } @else {
+          ⚑
+        }
+      </div>
+      <div class="team-title">
+        <p class="eyebrow">{{ sportLabel() }}</p>
+        <h1>{{ team.name || 'Echipă' }}</h1>
+      </div>
+      @if (team.name) {
+        <app-favorite-star
+          type="team"
+          [sport]="team.sport"
+          [itemId]="team.id"
+          [name]="team.name"
+          [logo]="team.logo"
+        />
+      }
+    </header>
+
+    <dl class="team-info">
+      <div>
+        <dt>Țară</dt>
+        <dd>{{ team.country || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Anul înființării</dt>
+        <dd>{{ team.founded || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Stadion</dt>
+        <dd>
+          {{ team.venue || '—' }}
+          @if (team.venue && team.venueCity) {
+            <small>{{ team.venueCity }}</small>
+          }
+        </dd>
+      </div>
+    </dl>
+
+    <section class="team-section" aria-labelledby="last-results">
+      <h2 id="last-results">Ultimele rezultate</h2>
+      @if (team.resultsError) {
+        <p class="notice" role="status">{{ team.resultsError }}</p>
+      } @else if (team.lastResults.length === 0) {
+        <p class="notice" role="status">Nu există rezultate recente.</p>
+      } @else {
+        <ul class="match-list">
+          @for (match of team.lastResults; track match.id) {
+            <li>
+              <a [routerLink]="['/matches', team.sport, match.id]">
+                <span
+                  class="outcome"
+                  [class.outcome-w]="match.outcome === 'W'"
+                  [class.outcome-d]="match.outcome === 'D'"
+                  [class.outcome-l]="match.outcome === 'L'"
+                  [attr.aria-label]="outcomeLabel(match.outcome)"
+                  [title]="outcomeLabel(match.outcome)"
+                  >{{ match.outcome ? outcomes[match.outcome].short : '–' }}</span
+                >
+                <span class="match-date">{{ timezone.formatDateTime(match.kickoff) }}</span>
+                <span class="opponent">
+                  {{ match.home ? 'vs' : '@' }} {{ match.opponent || '—' }}
+                  @if (match.competition) {
+                    <small>{{ match.competition }}</small>
+                  }
+                </span>
+                <strong class="score">{{ match.goalsFor }} – {{ match.goalsAgainst }}</strong>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="team-section" aria-labelledby="next-matches">
+      <h2 id="next-matches">Următoarele meciuri</h2>
+      @if (team.fixturesError) {
+        <p class="notice" role="status">{{ team.fixturesError }}</p>
+      } @else if (team.nextMatches.length === 0) {
+        <p class="notice" role="status">Nu există meciuri programate.</p>
+      } @else {
+        <ul class="match-list upcoming">
+          @for (match of team.nextMatches; track match.id) {
+            <li>
+              <a [routerLink]="['/matches', team.sport, match.id]">
+                <span class="match-date">{{ timezone.formatDateTime(match.kickoff) }}</span>
+                <span class="opponent">
+                  {{ match.home ? 'vs' : '@' }} {{ match.opponent || '—' }}
+                  @if (match.competition) {
+                    <small>{{ match.competition }}</small>
+                  }
+                </span>
+                <span class="venue-tag">{{ match.home ? 'Acasă' : 'Deplasare' }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</section>

@@ -20,6 +20,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/match-details/match-details').then((m) => m.MatchDetails),
   },
   {
+    path: 'teams/:sport/:id',
+    title: 'Echipă | SportPulse',
+    loadComponent: () => import('./pages/team/team').then((m) => m.Team),
+  },
+  {
     path: 'standings',
     title: 'Clasamente | SportPulse',
     loadComponent: () => import('./pages/standings/standings').then((m) => m.Standings),

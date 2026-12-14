@@ -320,3 +320,9 @@ h2 {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
+
+a.team-name:hover,
+a.team-name:focus-visible {
+  color: var(--accent);
+  text-decoration: underline;
+}

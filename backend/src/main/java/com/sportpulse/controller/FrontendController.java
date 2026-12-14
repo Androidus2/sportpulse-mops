@@ -8,7 +8,8 @@ public class FrontendController {
 
 	// Keep these paths aligned with Angular's app.routes.ts. API and asset paths
 	// must retain their own responses, including 404 for missing resources.
-	@GetMapping({ "/", "/standings", "/favorites", "/login", "/matches/{id}", "/matches/{sport}/{id}" })
+	@GetMapping({ "/", "/standings", "/favorites", "/login", "/matches/{id}", "/matches/{sport}/{id}",
+			"/teams/{sport}/{id}" })
 	public String index() {
 		return "forward:/index.html";
 	}
