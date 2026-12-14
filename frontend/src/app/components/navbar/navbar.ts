@@ -17,6 +17,8 @@ export class Navbar {
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   protected readonly user = this.auth.user;
+  protected readonly logoutPending = this.auth.logoutPending;
+  protected readonly logoutError = this.auth.logoutError;
   protected readonly sports = inject(SiteSettingsService).enabledSports;
   protected readonly selectedSport = this.sportSelection.selectedSport;
 

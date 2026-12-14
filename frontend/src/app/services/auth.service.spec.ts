@@ -43,13 +43,25 @@ describe('AuthService', () => {
     expect(auth.user()?.email).toBe('ion@example.com');
   });
 
-  it('forgets the user on logout even when the server cannot be reached', () => {
+  it('keeps the session visible when logout fails and clears it after a successful retry', () => {
     auth.login('ana@example.com', 'parola123').subscribe();
     http.expectOne('/api/auth/login').flush({ email: 'ana@example.com' });
     let done = false;
     auth.logout().subscribe(() => (done = true));
-    expect(auth.isAuthenticated()).toBe(false);
+    expect(auth.logoutPending()).toBe(true);
+    expect(auth.isAuthenticated()).toBe(true);
+    auth.logout().subscribe();
     http.expectOne('/api/auth/logout').flush(null, { status: 503, statusText: 'Unavailable' });
+    expect(done).toBe(false);
+    expect(auth.isAuthenticated()).toBe(true);
+    expect(auth.logoutPending()).toBe(false);
+    expect(auth.logoutError()).toBe('Delogarea nu a reușit. Încercați din nou.');
+
+    auth.logout().subscribe(() => (done = true));
+    expect(auth.logoutError()).toBeNull();
+    http.expectOne('/api/auth/logout').flush(null, { status: 204, statusText: 'No Content' });
     expect(done).toBe(true);
+    expect(auth.isAuthenticated()).toBe(false);
+    expect(auth.logoutPending()).toBe(false);
   });
 });

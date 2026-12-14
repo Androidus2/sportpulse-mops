@@ -10,8 +10,8 @@
 | US15 AC4 – autentificare automată | `POST /api/auth/register` întoarce direct cookie-ul de sesiune. | `AuthControllerTests`, `login.spec.ts` |
 | US16 AC1 – email + parolă, mesaj generic | Email greșit și parolă greșită primesc același mesaj („Email sau parolă incorecte.”) și același cost BCrypt. | `AuthServiceTests` |
 | US16 AC2 – JWT valabil 7 zile | Token HS256 semnat cu `JWT_SECRET`, `exp` = 7 zile, în cookie `HttpOnly`, `SameSite=Strict`, `Path=/api`. | `JwtServiceTests`, `AuthControllerTests` |
-| US16 AC3 – după delogare, paginile protejate nu mai sunt accesibile | `POST /api/auth/logout` trece tokenul în `revoked_tokens` (șters automat la expirare) și golește cookie-ul. `/favorites` are `authGuard`. | `AuthServiceTests`, `auth.guard.spec.ts`, `AuthFlowIntegrationTests` |
-| US16 AC4 – blocare 5 minute după 5 eșecuri consecutive | `failedLoginAttempts` / `lockedUntil` pe cont; a 5-a încercare greșită blochează contul (429). O autentificare reușită resetează contorul. | `AuthServiceTests`, `AuthFlowIntegrationTests` |
+| US16 AC3 – după delogare, paginile protejate nu mai sunt accesibile | `POST /api/auth/logout` revocă tokenul și golește cookie-ul. `/favorites` are `authGuard`. Dacă delogarea eșuează, interfața afișează eroarea și permite reîncercarea. | `AuthServiceTests`, `auth.guard.spec.ts`, `AuthFlowIntegrationTests`, `auth.service.spec.ts` |
+| US16 AC4 – blocare 5 minute după 5 eșecuri consecutive | A 5-a încercare greșită blochează contul (429). MongoDB actualizează atomic contorul și termenul blocării. O autentificare reușită resetează contorul. | `AuthServiceTests`, `AuthFlowIntegrationTests` |
 
 ## API
 
@@ -32,5 +32,4 @@ Corpul cererilor: `{ "email": "...", "password": "..." }`.
 ## Limitări cunoscute
 
 - Mesajul de blocare apare doar pentru conturi existente, deci după 5 încercări se poate afla că un email are cont.
-- Contorul de eșecuri se actualizează prin citire și salvare, nu atomic; încercări simultane pot număra mai puțin.
 - Delogarea închide sesiunea de pe dispozitivul curent, nu de pe toate.

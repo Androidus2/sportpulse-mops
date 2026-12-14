@@ -110,24 +110,42 @@ public class AuthService {
 			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, INVALID_CREDENTIALS);
 		}
 		UserAccount user = found.get();
-		Instant now = clock.instant();
-		if (user.isLockedAt(now)) {
-			throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, ACCOUNT_LOCKED);
-		}
-		boolean lockExpired = user.lockedUntil() != null;
-		if (matches(password, user.passwordHash())) {
-			if (user.failedLoginAttempts() != 0 || lockExpired) {
-				user = users.save(user.withLoginState(0, null));
+		boolean correctPassword = matches(password, user.passwordHash());
+		while (true) {
+			Instant now = clock.instant();
+			if (user.isLockedAt(now)) {
+				throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, ACCOUNT_LOCKED);
 			}
-			return new AuthResult(user, jwt.issue(user.id()));
+			int priorFailures = user.lockedUntil() == null ? user.failedLoginAttempts() : 0;
+			int failures = correctPassword ? 0 : priorFailures + 1;
+			Instant lockedUntil = failures >= MAX_FAILED_ATTEMPTS ? now.plus(LOCK_DURATION) : null;
+			int nextFailures = lockedUntil == null ? failures : 0;
+			if (!updateLoginState(user, nextFailures, lockedUntil)) {
+				// Another request changed the login state. Recheck the lock before retrying.
+				user = users.findById(user.id())
+						.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, INVALID_CREDENTIALS));
+				continue;
+			}
+			if (correctPassword) {
+				return new AuthResult(user.withLoginState(0, null), jwt.issue(user.id()));
+			}
+			if (lockedUntil != null) {
+				throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, ACCOUNT_LOCKED);
+			}
+			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, INVALID_CREDENTIALS);
 		}
-		int failures = (lockExpired ? 0 : user.failedLoginAttempts()) + 1;
-		if (failures >= MAX_FAILED_ATTEMPTS) {
-			users.save(user.withLoginState(0, now.plus(LOCK_DURATION)));
-			throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS, ACCOUNT_LOCKED);
+	}
+
+	private boolean updateLoginState(UserAccount user, int failures, Instant lockedUntil) {
+		Criteria priorState = Criteria.where("_id").is(user.id()).and("lockedUntil").is(user.lockedUntil())
+				.and("failedLoginAttempts");
+		if (user.failedLoginAttempts() == 0) {
+			priorState.in(0, null);
+		} else {
+			priorState.is(user.failedLoginAttempts());
 		}
-		users.save(user.withLoginState(failures, null));
-		throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, INVALID_CREDENTIALS);
+		Update nextState = Update.update("failedLoginAttempts", failures).set("lockedUntil", lockedUntil);
+		return mongo.updateFirst(Query.query(priorState), nextState, UserAccount.class).getMatchedCount() == 1;
 	}
 
 	public Optional<UserAccount> currentUser(String token) {
