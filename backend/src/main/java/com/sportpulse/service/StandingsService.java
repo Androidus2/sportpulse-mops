@@ -76,7 +76,7 @@ public class StandingsService {
 				var rows = groupStandings.stream().map(this::mapStanding).sorted(Comparator.comparingInt(StandingsResponse.StandingRow::position)).toList();
 				String groupName = groupStandings.isEmpty() ? null : groupStandings.getFirst().group();
 				tables.add(new StandingsResponse.StandingsTable(league.name(), league.country(), groupName, rows,
-						league.id(), Integer.toString(league.season())));
+						league.id(), league.season()));
 			}
 		}
 		return tables;
@@ -98,7 +98,7 @@ public class StandingsService {
 					.sorted(Comparator.comparingInt(StandingsResponse.StandingRow::position)).toList();
 			return new StandingsResponse.StandingsTable(Json.text(first.path("league").path("name")),
 					Json.text(first.path("country").path("name")), group.getKey(), rows,
-					Json.number(first.path("league").path("id")), season);
+					Json.number(first.path("league").path("id")), Integer.parseInt(season.substring(0, 4)));
 		}).toList();
 	}
 

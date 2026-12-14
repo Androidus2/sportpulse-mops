@@ -17,7 +17,7 @@ public record StandingsResponse(
 			String group,
 			List<StandingRow> rows,
 			Integer leagueId,
-			String season
+			Integer season
 	) {
 	}
 

@@ -27,7 +27,7 @@ export interface StandingsTable {
   group?: string | null;
   rows: StandingRow[];
   leagueId?: number | null;
-  season?: string | number | null;
+  season?: number | null;
 }
 
 export interface StandingsResponse {
