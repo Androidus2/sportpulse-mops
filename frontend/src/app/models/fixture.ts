@@ -23,6 +23,7 @@ export interface FixtureCompetition {
   logo: string | null;
   round: string | null;
   matches: Fixture[];
+  season?: string | null;
 }
 
 export interface FixturesResponse {
@@ -43,4 +44,6 @@ export interface MatchDetailsResponse {
   halftimeAway: number | null;
   updatedAt: string;
   stale: boolean;
+  competitionId?: number | null;
+  season?: string | null;
 }

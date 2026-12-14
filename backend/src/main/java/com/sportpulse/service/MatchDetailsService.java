@@ -101,7 +101,8 @@ public class MatchDetailsService {
 		return new MatchDetailsResponse(sport, match, text(league.path("name")),
 				football ? text(league.path("country")) : text(data.path("country").path("name")),
 				football ? text(league.path("round")) : text(data.path("week")),
-				venueName, text(fixture.path("referee")), halftimeHome, halftimeAway, Instant.now(), false);
+				venueName, text(fixture.path("referee")), halftimeHome, halftimeAway, Instant.now(), false,
+				number(league.path("id")), text(league.path("season")));
 	}
 
 	private Long id(JsonNode team) {

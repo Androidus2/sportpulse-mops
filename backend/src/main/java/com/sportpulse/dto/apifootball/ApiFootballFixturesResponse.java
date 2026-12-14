@@ -22,7 +22,7 @@ public record ApiFootballFixturesResponse(JsonNode errors, List<Match> response)
 	}
 
 	@JsonIgnoreProperties(ignoreUnknown = true)
-	public record League(int id, String name, String country, String logo, String round) {
+	public record League(int id, String name, String country, String logo, String round, String season) {
 	}
 
 	@JsonIgnoreProperties(ignoreUnknown = true)

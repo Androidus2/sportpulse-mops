@@ -139,7 +139,7 @@ class MatchDetailsServiceTests {
 
 	private MatchDetailsResponse cachedData(String sport) {
 		var match = new FixturesResponse.Match(42, "Home", "Away", null, null, 0, 0, Instant.now(), "FT", 90, null, 1L, 2L);
-		return new MatchDetailsResponse(sport, match, "League", null, null, null, null, null, null, Instant.now().minusSeconds(7200), false);
+		return new MatchDetailsResponse(sport, match, "League", null, null, null, null, null, null, Instant.now().minusSeconds(7200), false, null, null);
 	}
 
 	private String football() {

@@ -25,6 +25,9 @@ export class Navbar {
     if (this.router.url.startsWith('/matches/')) {
       void this.router.navigate(['/']);
     }
+    if (this.router.url.startsWith('/standings?')) {
+      void this.router.navigate(['/standings']);
+    }
   }
 
   protected logout(): void {

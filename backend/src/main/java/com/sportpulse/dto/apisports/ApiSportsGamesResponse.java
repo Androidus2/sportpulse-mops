@@ -23,7 +23,7 @@ public record ApiSportsGamesResponse(JsonNode errors, List<Game> response) {
 	}
 
 	@JsonIgnoreProperties(ignoreUnknown = true)
-	public record League(int id, String name, String logo) {
+	public record League(int id, String name, String logo, String season) {
 	}
 
 	@JsonIgnoreProperties(ignoreUnknown = true)

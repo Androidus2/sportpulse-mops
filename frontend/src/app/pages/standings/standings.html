@@ -6,15 +6,25 @@
       </p>
       <h1>Clasamente</h1>
       <p class="page-subtitle">Clasamentul competițiilor pentru sportul selectat.</p>
-      @if (selectedSport() === 'football') {
-        <p class="page-subtitle">Fotbal · Sezonul 2023</p>
-      }
+      <p class="page-subtitle">Sezonul {{ seasonLabel() }}</p>
     </div>
     <div class="backend-indicator" [class.backend-up]="backendStatus() === 'UP'">
       <span class="backend-dot"></span>
       Backend {{ backendStatus() }}
     </div>
   </div>
+  <form class="season-form" (submit)="changeSeason($event, seasonField)">
+    <label for="standings-season">Sezon</label>
+    <input
+      #seasonField
+      id="standings-season"
+      [value]="seasonLabel()"
+      required
+      maxlength="9"
+      [pattern]="selectedSport() === 'football' ? '[0-9]{4}' : '[0-9]{4}(-[0-9]{4})?'"
+    />
+    <button type="submit">Afișează</button>
+  </form>
 
   @if (state().loading) {
     <p class="data-notice" role="status">Se încarcă clasamentul…</p>
@@ -68,9 +78,9 @@
               <th scope="col">V</th>
               <th scope="col">E</th>
               <th scope="col">Î</th>
-              <th scope="col">GM</th>
-              <th scope="col">GP</th>
-              <th scope="col">DG</th>
+              <th scope="col">{{ selectedSport() === 'basketball' ? 'PM' : 'GM' }}</th>
+              <th scope="col">{{ selectedSport() === 'basketball' ? 'PP' : 'GP' }}</th>
+              <th scope="col">Dif.</th>
               <th scope="col" class="col-points">PCT</th>
               <th scope="col" class="col-form">Formă</th>
             </tr>
@@ -104,14 +114,22 @@
                     }
                   </div>
                 </td>
-                <td>{{ row.played }}</td>
-                <td>{{ row.won }}</td>
-                <td>{{ row.drawn }}</td>
-                <td>{{ row.lost }}</td>
-                <td>{{ row.goalsFor }}</td>
-                <td>{{ row.goalsAgainst }}</td>
-                <td>{{ row.goalDiff >= 0 ? '+' + row.goalDiff : row.goalDiff }}</td>
-                <td class="col-points">{{ row.points }}</td>
+                <td>{{ row.played ?? '—' }}</td>
+                <td>{{ row.won ?? '—' }}</td>
+                <td>{{ row.drawn ?? '—' }}</td>
+                <td>{{ row.lost ?? '—' }}</td>
+                <td>{{ row.goalsFor ?? '—' }}</td>
+                <td>{{ row.goalsAgainst ?? '—' }}</td>
+                <td>
+                  {{
+                    row.goalDiff === null
+                      ? '—'
+                      : row.goalDiff > 0
+                        ? '+' + row.goalDiff
+                        : row.goalDiff
+                  }}
+                </td>
+                <td class="col-points">{{ row.points ?? '—' }}</td>
                 <td class="col-form">
                   <div class="form-dots">
                     @for (res of row.form; track $index) {

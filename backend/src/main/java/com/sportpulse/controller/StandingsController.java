@@ -33,7 +33,7 @@ public class StandingsController {
 			@RequestParam(required = false) String season) {
 		if (!java.util.Set.of("football", "basketball", "hockey").contains(sport)
 				|| (league != null && !league.matches("[1-9][0-9]{0,9}"))
-				|| (season != null && !season.matches("[0-9]{4}"))) {
+				|| (season != null && !season.matches(sport.equals("football") ? "[0-9]{4}" : "[0-9]{4}(-[0-9]{4})?"))) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Parametri de clasament invalizi.");
 		}
 		String leagueId = league != null ? league : getDefaultLeague(sport);
@@ -47,9 +47,9 @@ public class StandingsController {
 			// Romania Liga 1
 			return "283";
 		} else if ("basketball".equalsIgnoreCase(sport)) {
-			return "116";
+			return "12";
 		} else if ("hockey".equalsIgnoreCase(sport)) {
-			return "110";
+			return "57";
 		}
 		return "283";
 	}
@@ -63,7 +63,7 @@ public class StandingsController {
 		if ("football".equalsIgnoreCase(sport)) {
 			return "2023";
 		} else if ("basketball".equalsIgnoreCase(sport)) {
-			return "2023";
+			return "2023-2024";
 		} else if ("hockey".equalsIgnoreCase(sport)) {
 			return "2023";
 		}
