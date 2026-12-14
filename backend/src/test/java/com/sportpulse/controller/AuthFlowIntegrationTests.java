@@ -70,6 +70,16 @@ class AuthFlowIntegrationTests {
 	}
 
 	@Test
+	void theTimeZoneStaysOnTheAccountAcrossLogins() throws Exception {
+		Cookie first = send("register", "ana@example.com", "parola123").andExpect(jsonPath("$.timeZone").doesNotExist())
+				.andReturn().getResponse().getCookie(AuthController.SESSION_COOKIE);
+		mvc.perform(put("/api/auth/me/timezone").cookie(first).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"timeZone\":\"America/New_York\"}")).andExpect(status().isOk());
+		mvc.perform(post("/api/auth/logout").cookie(first)).andExpect(status().isNoContent());
+		send("login", "ana@example.com", "parola123").andExpect(jsonPath("$.timeZone").value("America/New_York"));
+	}
+
+	@Test
 	void theSameEmailCannotRegisterTwice() throws Exception {
 		send("register", "ana@example.com", "parola123").andExpect(status().isCreated());
 		send("register", "ANA@example.com", "altaparola9").andExpect(status().isConflict());

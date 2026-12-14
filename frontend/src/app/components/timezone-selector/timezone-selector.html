@@ -13,7 +13,11 @@
     }
   </select>
   <small id="timezone-hint" role="status">
-    @if (timezone.storageUnavailable()) {
+    @if (user() && sync.saveFailed()) {
+      Preferința nu a putut fi salvată în cont.
+    } @else if (user()) {
+      Salvat în contul dvs.
+    } @else if (timezone.storageUnavailable()) {
       Preferința se aplică doar până la reîncărcarea paginii.
     } @else {
       Preferință pentru acest browser

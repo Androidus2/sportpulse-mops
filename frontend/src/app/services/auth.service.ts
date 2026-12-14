@@ -38,6 +38,12 @@ export class AuthService {
       .pipe(tap((user) => this.state.set(user)));
   }
 
+  updateTimeZone(timeZone: string): Observable<AuthUser> {
+    return this.http
+      .put<AuthUser>('/api/auth/me/timezone', { timeZone })
+      .pipe(tap((user) => this.state.set(user)));
+  }
+
   logout(): Observable<void> {
     this.state.set(null);
     return this.http.post<void>('/api/auth/logout', {}).pipe(

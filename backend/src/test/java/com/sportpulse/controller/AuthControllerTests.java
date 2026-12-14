@@ -29,7 +29,7 @@ import jakarta.servlet.http.Cookie;
 class AuthControllerTests {
 
 	private static final String BODY = "{\"email\":\"ana@example.com\",\"password\":\"parola123\"}";
-	private static final UserAccount USER = new UserAccount("u1", "ana@example.com", "$2a$hash", Instant.EPOCH, 0, null);
+	private static final UserAccount USER = new UserAccount("u1", "ana@example.com", "$2a$hash", Instant.EPOCH, 0, null, "Europe/Bucharest");
 
 	@Autowired private MockMvc mvc;
 	@MockitoBean private AuthService auth;
@@ -77,5 +77,23 @@ class AuthControllerTests {
 				.andExpect(status().isNoContent())
 				.andExpect(header().string("Set-Cookie", allOf(startsWith("sportpulse_session=;"), containsString("Max-Age=0"))));
 		verify(auth).logout("token-1");
+	}
+
+	@Test
+	void meIncludesTheAccountTimeZone() throws Exception {
+		when(auth.currentUser("token-1")).thenReturn(Optional.of(USER));
+		mvc.perform(get("/api/auth/me").cookie(new Cookie("sportpulse_session", "token-1")))
+				.andExpect(jsonPath("$.timeZone").value("Europe/Bucharest"));
+	}
+
+	@Test
+	void theTimeZoneCanOnlyBeChangedWhenLoggedIn() throws Exception {
+		mvc.perform(put("/api/auth/me/timezone").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"timeZone\":\"UTC\"}")).andExpect(status().isUnauthorized());
+		when(auth.currentUser("token-1")).thenReturn(Optional.of(USER));
+		when(auth.updateTimeZone(USER, "UTC")).thenReturn(USER.withTimeZone("UTC"));
+		mvc.perform(put("/api/auth/me/timezone").cookie(new Cookie("sportpulse_session", "token-1"))
+				.contentType(MediaType.APPLICATION_JSON).content("{\"timeZone\":\"UTC\"}"))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.timeZone").value("UTC"));
 	}
 }

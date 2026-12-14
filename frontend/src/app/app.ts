@@ -4,6 +4,7 @@ import { RouterOutlet } from '@angular/router';
 import { Navbar } from './components/navbar/navbar';
 import { TimezoneSelector } from './components/timezone-selector/timezone-selector';
 import { AuthService } from './services/auth.service';
+import { TimezoneAccountSync } from './services/timezone-account-sync.service';
 
 @Component({
   selector: 'app-root',
@@ -13,6 +14,7 @@ import { AuthService } from './services/auth.service';
 })
 export class App {
   constructor() {
+    inject(TimezoneAccountSync);
     inject(AuthService).ensureLoaded().subscribe();
   }
 }

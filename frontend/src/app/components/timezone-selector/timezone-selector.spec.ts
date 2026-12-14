@@ -1,4 +1,8 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+
+import { AuthService } from '../../services/auth.service';
 
 import { TimezoneService } from '../../services/timezone.service';
 import { TimezoneSelector } from './timezone-selector';
@@ -23,5 +27,21 @@ describe('Timezone selector', () => {
     fixture.detectChanges();
     expect(select.value).toBe('');
     expect(localStorage.getItem('sportpulse.timezone')).toBeNull();
+  });
+
+  it('tells a logged-in user the choice is saved in the account', () => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    const fixture = TestBed.createComponent(TimezoneSelector);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Preferință pentru acest browser');
+    TestBed.inject(AuthService).login('ana@example.com', 'parola123').subscribe();
+    TestBed.inject(HttpTestingController)
+      .expectOne('/api/auth/login')
+      .flush({ email: 'ana@example.com', timeZone: 'auto' });
+    TestBed.tick();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Salvat în contul dvs.');
   });
 });

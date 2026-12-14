@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -15,6 +16,9 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.index.Index;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -30,6 +34,7 @@ public class AuthService {
 
 	public static final int MAX_FAILED_ATTEMPTS = 5;
 	public static final Duration LOCK_DURATION = Duration.ofMinutes(5);
+	public static final String AUTO_TIME_ZONE = "auto";
 	static final int MAX_PASSWORD_BYTES = 72;
 
 	static final String INVALID_EMAIL = "Adresa de email nu este validă.";
@@ -38,6 +43,7 @@ public class AuthService {
 	static final String EMAIL_TAKEN = "Există deja un cont cu această adresă de email.";
 	static final String INVALID_CREDENTIALS = "Email sau parolă incorecte.";
 	static final String ACCOUNT_LOCKED = "Prea multe încercări eșuate. Contul este blocat timp de 5 minute.";
+	static final String INVALID_TIME_ZONE = "Fus orar invalid.";
 
 	private static final Logger log = LoggerFactory.getLogger(AuthService.class);
 	private static final Pattern EMAIL = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$");
@@ -128,6 +134,17 @@ public class AuthService {
 		return jwt.verify(token)
 				.filter(session -> !revokedTokens.existsById(session.tokenId()))
 				.flatMap(session -> users.findById(session.userId()));
+	}
+
+	/** Saves the time zone on the account only, so login counters changed meanwhile are not overwritten. */
+	public UserAccount updateTimeZone(UserAccount user, String timeZone) {
+		String value = timeZone == null || timeZone.isBlank() ? AUTO_TIME_ZONE : timeZone.trim();
+		if (!value.equals(AUTO_TIME_ZONE) && !ZoneId.getAvailableZoneIds().contains(value)) {
+			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, INVALID_TIME_ZONE);
+		}
+		mongo.updateFirst(Query.query(Criteria.where("_id").is(user.id())), Update.update("timeZone", value),
+				UserAccount.class);
+		return user.withTimeZone(value);
 	}
 
 	public void logout(String token) {
