@@ -101,6 +101,13 @@
           <dd>{{ data.referee || '—' }}</dd>
         </div>
       </dl>
+      @if (canExportCalendar(data)) {
+        <div>
+          <button type="button" class="calendar-export" (click)="downloadCalendar(data)">
+            Adaugă în calendar
+          </button>
+        </div>
+      }
       <app-match-lineups [sport]="data.sport" [matchId]="data.match.id" />
       <p class="updated-at">Actualizat la {{ timezone.formatDateTime(data.updatedAt) }}</p>
     }
