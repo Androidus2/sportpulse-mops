@@ -108,6 +108,20 @@
   transition: background 160ms ease;
 }
 
+.auth-link {
+  border: 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.user-email {
+  max-width: 180px;
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .auth-link:hover {
   background: #21435a;
 }
@@ -149,5 +163,9 @@
 
   .auth-link {
     padding: 0.5rem 0.6rem;
+  }
+
+  .user-email {
+    display: none;
   }
 }

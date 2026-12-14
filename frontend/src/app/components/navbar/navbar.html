@@ -23,7 +23,12 @@
     <nav class="nav-links" aria-label="Navigare principală">
       <a routerLink="/standings" routerLinkActive="active" class="nav-link">Clasamente</a>
       <a routerLink="/favorites" routerLinkActive="active" class="nav-link">Favorite <span aria-hidden="true">★</span></a>
-      <a routerLink="/login" routerLinkActive="active" class="auth-link">Autentificare</a>
+      @if (user(); as current) {
+        <span class="user-email" [title]="current.email">{{ current.email }}</span>
+        <button type="button" class="auth-link" (click)="logout()">Delogare</button>
+      } @else {
+        <a routerLink="/login" routerLinkActive="active" class="auth-link">Autentificare</a>
+      }
     </nav>
   </div>
 </header>

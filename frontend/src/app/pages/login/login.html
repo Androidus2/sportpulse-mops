@@ -1,0 +1,82 @@
+<section class="auth-page">
+  <div class="auth-card">
+    @if (user(); as current) {
+      <h1>Sunteți autentificat</h1>
+      <p class="muted">
+        Cont: <strong>{{ current.email }}</strong>
+      </p>
+      <button type="button" class="primary" (click)="logout()">Delogare</button>
+    } @else {
+      <div class="mode-switch" role="tablist" aria-label="Tip acțiune">
+        <button
+          type="button"
+          role="tab"
+          [class.active]="mode() === 'login'"
+          [attr.aria-selected]="mode() === 'login'"
+          (click)="setMode('login')"
+        >
+          Autentificare
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [class.active]="mode() === 'register'"
+          [attr.aria-selected]="mode() === 'register'"
+          (click)="setMode('register')"
+        >
+          Cont nou
+        </button>
+      </div>
+
+      <h1>{{ mode() === 'login' ? 'Intrați în cont' : 'Creați un cont' }}</h1>
+      <p class="muted">
+        {{
+          mode() === 'login'
+            ? 'Accesați-vă favoritele de pe orice dispozitiv.'
+            : 'Salvați-vă preferințele cu un cont gratuit.'
+        }}
+      </p>
+
+      <form novalidate (submit)="submit($event)">
+        <label for="auth-email">Email</label>
+        <input
+          id="auth-email"
+          name="email"
+          type="email"
+          autocomplete="email"
+          [value]="email()"
+          [attr.aria-invalid]="submitted() && !!emailError()"
+          (input)="onInput('email', $event)"
+        />
+        @if (submitted() && emailError(); as message) {
+          <p class="field-error" data-testid="email-error">{{ message }}</p>
+        }
+
+        <label for="auth-password">Parolă</label>
+        <input
+          id="auth-password"
+          name="password"
+          type="password"
+          [attr.autocomplete]="mode() === 'login' ? 'current-password' : 'new-password'"
+          [value]="password()"
+          [attr.aria-invalid]="submitted() && !!passwordError()"
+          (input)="onInput('password', $event)"
+        />
+        @if (mode() === 'register') {
+          <p class="hint">Minimum 8 caractere, cel puțin o cifră.</p>
+        }
+        @if (submitted() && passwordError(); as message) {
+          <p class="field-error" data-testid="password-error">{{ message }}</p>
+        }
+
+        @if (serverError(); as message) {
+          <p class="form-error" role="alert">{{ message }}</p>
+        }
+
+        <button type="submit" class="primary" [disabled]="busy()">
+          {{ busy() ? 'Se trimite…' : mode() === 'login' ? 'Autentificare' : 'Creează contul' }}
+        </button>
+      </form>
+    }
+  </div>
+</section>
