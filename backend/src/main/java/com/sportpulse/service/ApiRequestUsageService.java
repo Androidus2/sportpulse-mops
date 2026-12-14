@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
@@ -43,6 +44,24 @@ public class ApiRequestUsageService {
 		} catch (Exception e) {
 			// Accounting must not hide a successful provider response during a database outage.
 			log.warn("API request count could not be recorded for {} ({})", sport, e.getClass().getSimpleName());
+		}
+	}
+
+	public boolean reserveAutomaticRequest(String sport, long limit) {
+		if (limit <= 0) return false;
+		String date = LocalDate.now(clock).toString();
+		var query = Query.query(Criteria.where("_id").is(date + ":" + sport).and("requests").lt(limit));
+		var update = new Update().inc("requests", 1L)
+				.setOnInsert("sport", sport).setOnInsert("date", date)
+				.set("lastRequestedAt", clock.instant());
+		try {
+			mongo.upsert(query, update, ApiRequestUsage.class);
+			return true;
+		} catch (DuplicateKeyException limitReachedOrConcurrentInsert) {
+			return false;
+		} catch (Exception error) {
+			log.warn("Automatic refresh skipped because API usage could not be verified");
+			return false;
 		}
 	}
 }

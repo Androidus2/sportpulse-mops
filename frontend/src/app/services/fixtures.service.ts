@@ -13,8 +13,10 @@ export class FixturesService {
     date: string,
     timezone: string,
     sport: Sport = 'football',
+    automatic = false,
   ): Observable<FixturesResponse> {
-    const params = new HttpParams().set('date', date).set('timezone', timezone).set('sport', sport);
+    let params = new HttpParams().set('date', date).set('timezone', timezone).set('sport', sport);
+    if (automatic) params = params.set('automatic', 'true');
     return this.http.get<FixturesResponse>('/api/fixtures', { params });
   }
 

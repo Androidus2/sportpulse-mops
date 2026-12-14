@@ -35,7 +35,8 @@ public class FixturesController {
 	public FixturesResponse getFixtures(
 			@RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
 			@RequestParam(defaultValue = "football") String sport,
-			@RequestParam(defaultValue = "UTC") String timezone) {
+			@RequestParam(defaultValue = "UTC") String timezone,
+			@RequestParam(defaultValue = "false") boolean automatic) {
 		if (!java.util.Set.of("football", "basketball", "hockey").contains(sport)) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Sport invalid.");
 		}
@@ -46,7 +47,8 @@ public class FixturesController {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Fus orar invalid.");
 		}
 		settings.requireEnabled(sport);
-		return fixturesService.getFixtures(sport, date, zone);
+		return automatic ? fixturesService.getFixtures(sport, date, zone, true)
+				: fixturesService.getFixtures(sport, date, zone);
 	}
 
 	@ExceptionHandler(ResponseStatusException.class)

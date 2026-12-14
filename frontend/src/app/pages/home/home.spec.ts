@@ -246,6 +246,53 @@ describe('Home schedule', () => {
     expect(body().textContent).toContain('Home FC');
   });
 
+  it('updates scores in place, highlights changes for five seconds and removes final games', () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'] });
+    const visibility = vi.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+    try {
+      const live = response();
+      const match = live.competitions[0].matches[0];
+      Object.assign(match, { status: '1H', homeScore: 0, awayScore: 0, elapsed: 10 });
+      scheduleRequest().flush(live);
+      fixture.detectChanges();
+      body().querySelector<HTMLInputElement>('#live-only')!.click();
+      TestBed.tick();
+
+      vi.advanceTimersByTime(50_000);
+      const update = scheduleRequest();
+      expect(update.request.params.get('automatic')).toBe('true');
+      update.flush({
+        ...live,
+        competitions: [
+          { ...live.competitions[0], matches: [{ ...match, homeScore: 1, elapsed: 11 }] },
+        ],
+      });
+      TestBed.tick();
+      expect(body().querySelector('.score-changed')?.textContent).toContain('1');
+      vi.advanceTimersByTime(4_999);
+      TestBed.tick();
+      expect(body().querySelector('.score-changed')).not.toBeNull();
+      vi.advanceTimersByTime(1);
+      TestBed.tick();
+      expect(body().querySelector('.score-changed')).toBeNull();
+
+      vi.advanceTimersByTime(45_000);
+      scheduleRequest().flush({
+        ...live,
+        competitions: [
+          { ...live.competitions[0], matches: [{ ...match, status: 'FT', homeScore: 1 }] },
+        ],
+      });
+      TestBed.tick();
+      expect(body().querySelector('.match-row')).toBeNull();
+      vi.advanceTimersByTime(50_000);
+      http.expectNone((request) => request.url === '/api/fixtures');
+    } finally {
+      visibility.mockRestore();
+      vi.useRealTimers();
+    }
+  });
+
   it.each(['basketball', 'hockey'] as const)(
     'loads real %s matches and keeps date navigation working',
     (selected) => {

@@ -198,7 +198,7 @@
               </div>
             </div>
 
-            <div class="match-result">
+            <div class="match-result" [class.score-changed]="changedScores().has(match.id)">
               @if (match.homeScore !== null && match.awayScore !== null) {
                 <span [class.winner]="match.homeScore > match.awayScore">{{
                   match.homeScore
