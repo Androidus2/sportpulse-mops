@@ -11,14 +11,18 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.sportpulse.dto.standings.StandingsResponse;
 import com.sportpulse.service.StandingsService;
+import com.sportpulse.service.ContentSettingsService;
 
 @RestController
 @RequestMapping("/api/standings")
 public class StandingsController {
 
+	private final ContentSettingsService settings;
+
 	private final StandingsService standingsService;
 
-	public StandingsController(StandingsService standingsService) {
+	public StandingsController(StandingsService standingsService, ContentSettingsService settings) {
+		this.settings = settings;
 		this.standingsService = standingsService;
 	}
 
@@ -34,6 +38,7 @@ public class StandingsController {
 		}
 		String leagueId = league != null ? league : getDefaultLeague(sport);
 		String seasonYear = season != null ? season : getDefaultSeason(sport);
+		settings.requireEnabled(sport);
 		return standingsService.getStandings(sport, leagueId, seasonYear);
 	}
 

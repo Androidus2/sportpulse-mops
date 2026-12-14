@@ -6,7 +6,7 @@
     </a>
 
     <div class="sport-pills" role="group" aria-label="Alege sportul">
-      @for (sport of sports; track sport.id) {
+      @for (sport of sports(); track sport.id) {
         <button
           type="button"
           class="sport-btn"
@@ -24,7 +24,7 @@
       <a routerLink="/standings" routerLinkActive="active" class="nav-link">Clasamente</a>
       <a routerLink="/favorites" routerLinkActive="active" class="nav-link">Favorite <span aria-hidden="true">★</span></a>
       @if (user()?.admin) {
-        <a routerLink="/admin/api-usage" routerLinkActive="active" class="nav-link">Admin</a>
+        <a routerLink="/admin/content" routerLinkActive="active" class="nav-link">Admin</a>
       }
       @if (user(); as current) {
         <span class="user-email" [title]="current.email">{{ current.email }}</span>

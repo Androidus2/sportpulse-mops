@@ -16,14 +16,18 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.sportpulse.dto.fixtures.FixturesResponse;
 import com.sportpulse.service.FixturesService;
+import com.sportpulse.service.ContentSettingsService;
 
 @RestController
 @RequestMapping("/api/fixtures")
 public class FixturesController {
 
+	private final ContentSettingsService settings;
+
 	private final FixturesService fixturesService;
 
-	public FixturesController(FixturesService fixturesService) {
+	public FixturesController(FixturesService fixturesService, ContentSettingsService settings) {
+		this.settings = settings;
 		this.fixturesService = fixturesService;
 	}
 
@@ -41,6 +45,7 @@ public class FixturesController {
 		} catch (DateTimeException e) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Fus orar invalid.");
 		}
+		settings.requireEnabled(sport);
 		return fixturesService.getFixtures(sport, date, zone);
 	}
 

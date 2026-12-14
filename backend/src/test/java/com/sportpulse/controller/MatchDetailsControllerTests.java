@@ -17,6 +17,8 @@ import com.sportpulse.service.MatchDetailsService;
 @WebMvcTest(MatchDetailsController.class)
 class MatchDetailsControllerTests {
 
+	@MockitoBean private com.sportpulse.service.ContentSettingsService contentSettings;
+
 	@Autowired
 	private MockMvc mockMvc;
 

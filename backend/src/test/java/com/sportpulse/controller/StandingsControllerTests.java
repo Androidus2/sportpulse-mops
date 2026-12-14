@@ -17,6 +17,8 @@ import com.sportpulse.service.StandingsService;
 @WebMvcTest(StandingsController.class)
 class StandingsControllerTests {
 
+	@MockitoBean private com.sportpulse.service.ContentSettingsService contentSettings;
+
 	@Autowired private MockMvc mvc;
 	@MockitoBean private StandingsService service;
 

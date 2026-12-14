@@ -13,14 +13,18 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.sportpulse.dto.teams.TeamResponse;
 import com.sportpulse.service.TeamService;
+import com.sportpulse.service.ContentSettingsService;
 
 @RestController
 @RequestMapping("/api/teams")
 public class TeamController {
 
+	private final ContentSettingsService settings;
+
 	private final TeamService service;
 
-	public TeamController(TeamService service) {
+	public TeamController(TeamService service, ContentSettingsService settings) {
+		this.settings = settings;
 		this.service = service;
 	}
 
@@ -29,6 +33,7 @@ public class TeamController {
 		if (!Set.of("football", "basketball", "hockey").contains(sport) || id <= 0) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Sport sau identificator de echipă invalid.");
 		}
+		settings.requireEnabled(sport);
 		return service.getTeam(sport, id);
 	}
 

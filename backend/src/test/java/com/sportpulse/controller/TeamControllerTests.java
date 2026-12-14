@@ -19,6 +19,8 @@ import com.sportpulse.service.TeamService;
 @WebMvcTest(TeamController.class)
 class TeamControllerTests {
 
+	@MockitoBean private com.sportpulse.service.ContentSettingsService contentSettings;
+
 	@Autowired private MockMvc mvc;
 	@MockitoBean private TeamService service;
 

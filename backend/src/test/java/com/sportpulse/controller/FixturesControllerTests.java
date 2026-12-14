@@ -23,6 +23,8 @@ import com.sportpulse.service.FixturesService;
 @WebMvcTest(FixturesController.class)
 class FixturesControllerTests {
 
+	@MockitoBean private com.sportpulse.service.ContentSettingsService contentSettings;
+
 	@Autowired
 	private MockMvc mockMvc;
 
@@ -66,5 +68,16 @@ class FixturesControllerTests {
 		mockMvc.perform(get("/api/fixtures").param("date", "2026-11-09").param("sport", "hockey"))
 				.andExpect(status().isOk());
 		verify(service).getFixtures("hockey", LocalDate.of(2026, 11, 9), ZoneId.of("UTC"));
+	}
+
+	@Test
+	void aSportTurnedOffByAnAdminIsRefusedBeforeAnyProviderRequest() throws Exception {
+		org.mockito.Mockito.doThrow(new org.springframework.web.server.ResponseStatusException(
+				org.springframework.http.HttpStatus.NOT_FOUND, "Sportul nu este disponibil momentan."))
+				.when(contentSettings).requireEnabled("hockey");
+		mockMvc.perform(get("/api/fixtures?sport=hockey&date=2026-12-14&timezone=UTC"))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.detail").value("Sportul nu este disponibil momentan."));
+		org.mockito.Mockito.verifyNoInteractions(service);
 	}
 }
