@@ -126,6 +126,19 @@
   background: #21435a;
 }
 
+.auth-link:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.logout-error {
+  margin: 0;
+  padding: 0 1rem 0.75rem;
+  color: #ffb4ab;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
 @media (max-width: 900px) {
   .navbar-container {
     flex-wrap: wrap;

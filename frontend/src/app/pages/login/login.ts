@@ -18,6 +18,7 @@ export class Login {
   private readonly route = inject(ActivatedRoute);
 
   protected readonly user = this.auth.user;
+  protected readonly logoutPending = this.auth.logoutPending;
   protected readonly mode = signal<Mode>(
     this.route.snapshot.queryParamMap.get('mode') === 'register' ? 'register' : 'login',
   );

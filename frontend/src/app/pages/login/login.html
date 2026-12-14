@@ -5,7 +5,9 @@
       <p class="muted">
         Cont: <strong>{{ current.email }}</strong>
       </p>
-      <button type="button" class="primary" (click)="logout()">Delogare</button>
+      <button type="button" class="primary" [disabled]="logoutPending()" (click)="logout()">
+        Delogare
+      </button>
     } @else {
       <div class="mode-switch" role="tablist" aria-label="Tip acțiune">
         <button

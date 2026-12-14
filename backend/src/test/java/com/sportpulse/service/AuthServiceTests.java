@@ -11,6 +11,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Optional;
 
+import org.bson.Document;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -18,10 +19,13 @@ import org.mockito.ArgumentCaptor;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.index.IndexOperations;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.mongodb.client.result.UpdateResult;
 import com.sportpulse.model.RevokedToken;
 import com.sportpulse.model.UserAccount;
 import com.sportpulse.repository.RevokedTokenRepository;
@@ -42,7 +46,8 @@ class AuthServiceTests {
 	AuthServiceTests() {
 		when(mongo.indexOps(any(Class.class))).thenReturn(mock(IndexOperations.class));
 		when(users.insert(any(UserAccount.class))).thenAnswer(call -> ((UserAccount) call.getArgument(0)).withId("u1"));
-		when(users.save(any(UserAccount.class))).thenAnswer(call -> call.getArgument(0));
+		when(mongo.updateFirst(any(Query.class), any(Update.class), eq(UserAccount.class)))
+				.thenReturn(UpdateResult.acknowledged(1, 1L, null));
 	}
 
 	private AuthService serviceAt(Instant time) {
@@ -58,6 +63,13 @@ class AuthServiceTests {
 
 	private static HttpStatus statusOf(Runnable call) {
 		return HttpStatus.valueOf(assertThrows(ResponseStatusException.class, call::run).getStatusCode().value());
+	}
+
+	private void assertLoginStateWritten(int failures, Instant lockedUntil) {
+		var update = ArgumentCaptor.forClass(Update.class);
+		verify(mongo).updateFirst(any(Query.class), update.capture(), eq(UserAccount.class));
+		var fields = update.getValue().getUpdateObject().get("$set", Document.class);
+		assertEquals(new Document("failedLoginAttempts", failures).append("lockedUntil", lockedUntil), fields);
 	}
 
 	@Test
@@ -130,26 +142,21 @@ class AuthServiceTests {
 	void theFifthConsecutiveFailureLocksTheAccountForFiveMinutes() {
 		existing(4, null);
 		assertEquals(HttpStatus.TOO_MANY_REQUESTS, statusOf(() -> serviceAt(NOW).login("ana@example.com", "gresit123")));
-		var saved = ArgumentCaptor.forClass(UserAccount.class);
-		verify(users).save(saved.capture());
-		assertEquals(NOW.plus(AuthService.LOCK_DURATION), saved.getValue().lockedUntil());
+		assertLoginStateWritten(0, NOW.plus(AuthService.LOCK_DURATION));
 	}
 
 	@Test
 	void failuresBeforeTheFifthOnlyCountUp() {
 		existing(3, null);
 		assertEquals(HttpStatus.UNAUTHORIZED, statusOf(() -> serviceAt(NOW).login("ana@example.com", "gresit123")));
-		var saved = ArgumentCaptor.forClass(UserAccount.class);
-		verify(users).save(saved.capture());
-		assertEquals(4, saved.getValue().failedLoginAttempts());
-		assertNull(saved.getValue().lockedUntil());
+		assertLoginStateWritten(4, null);
 	}
 
 	@Test
 	void aLockedAccountRefusesEvenTheCorrectPasswordUntilTheLockEnds() {
 		existing(0, NOW.plus(AuthService.LOCK_DURATION));
 		assertEquals(HttpStatus.TOO_MANY_REQUESTS, statusOf(() -> serviceAt(NOW.plusSeconds(299)).login("ana@example.com", PASSWORD)));
-		verify(users, never()).save(any(UserAccount.class));
+		verify(mongo, never()).updateFirst(any(Query.class), any(Update.class), eq(UserAccount.class));
 		var result = serviceAt(NOW.plus(AuthService.LOCK_DURATION)).login("ana@example.com", PASSWORD);
 		assertEquals(0, result.user().failedLoginAttempts());
 		assertNull(result.user().lockedUntil());
@@ -159,18 +166,43 @@ class AuthServiceTests {
 	void afterALockEndsTheCountStartsAgain() {
 		existing(0, NOW);
 		assertEquals(HttpStatus.UNAUTHORIZED, statusOf(() -> serviceAt(NOW.plusSeconds(1)).login("ana@example.com", "gresit123")));
-		var saved = ArgumentCaptor.forClass(UserAccount.class);
-		verify(users).save(saved.capture());
-		assertEquals(1, saved.getValue().failedLoginAttempts());
+		assertLoginStateWritten(1, null);
 	}
 
 	@Test
 	void aSuccessfulLoginResetsTheFailureCount() {
 		existing(3, null);
 		serviceAt(NOW).login("ana@example.com", PASSWORD);
-		var saved = ArgumentCaptor.forClass(UserAccount.class);
-		verify(users).save(saved.capture());
-		assertEquals(0, saved.getValue().failedLoginAttempts());
+		assertLoginStateWritten(0, null);
+	}
+
+	@Test
+	void aConflictingFailureRetriesAgainstTheNewCount() {
+		var user = existing(3, null);
+		when(users.findById(user.id())).thenReturn(Optional.of(user.withLoginState(4, null)));
+		when(mongo.updateFirst(any(Query.class), any(Update.class), eq(UserAccount.class)))
+				.thenReturn(UpdateResult.acknowledged(0, 0L, null), UpdateResult.acknowledged(1, 1L, null));
+
+		assertEquals(HttpStatus.TOO_MANY_REQUESTS, statusOf(() -> serviceAt(NOW).login(user.email(), "gresit123")));
+
+		var queries = ArgumentCaptor.forClass(Query.class);
+		var updates = ArgumentCaptor.forClass(Update.class);
+		verify(mongo, times(2)).updateFirst(queries.capture(), updates.capture(), eq(UserAccount.class));
+		assertEquals(3, queries.getAllValues().getFirst().getQueryObject().getInteger("failedLoginAttempts"));
+		assertEquals(4, queries.getValue().getQueryObject().getInteger("failedLoginAttempts"));
+		var fields = updates.getValue().getUpdateObject().get("$set", Document.class);
+		assertEquals(NOW.plus(AuthService.LOCK_DURATION), fields.get("lockedUntil"));
+	}
+
+	@Test
+	void aSuccessfulPasswordCheckCannotClearAConcurrentLock() {
+		var user = existing(4, null);
+		when(users.findById(user.id())).thenReturn(Optional.of(user.withLoginState(0, NOW.plus(AuthService.LOCK_DURATION))));
+		when(mongo.updateFirst(any(Query.class), any(Update.class), eq(UserAccount.class)))
+				.thenReturn(UpdateResult.acknowledged(0, 0L, null));
+
+		assertEquals(HttpStatus.TOO_MANY_REQUESTS, statusOf(() -> serviceAt(NOW).login(user.email(), PASSWORD)));
+		verify(mongo).updateFirst(any(Query.class), any(Update.class), eq(UserAccount.class));
 	}
 
 	@Test

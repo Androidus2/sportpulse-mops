@@ -28,10 +28,15 @@
       }
       @if (user(); as current) {
         <span class="user-email" [title]="current.email">{{ current.email }}</span>
-        <button type="button" class="auth-link" (click)="logout()">Delogare</button>
+        <button type="button" class="auth-link" [disabled]="logoutPending()" (click)="logout()">
+          Delogare
+        </button>
       } @else {
         <a routerLink="/login" routerLinkActive="active" class="auth-link">Autentificare</a>
       }
     </nav>
   </div>
+  @if (logoutError(); as error) {
+    <p class="logout-error" role="alert">{{ error }}</p>
+  }
 </header>
