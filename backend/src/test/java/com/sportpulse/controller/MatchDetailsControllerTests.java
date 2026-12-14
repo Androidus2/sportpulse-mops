@@ -25,6 +25,17 @@ class MatchDetailsControllerTests {
 	@MockitoBean
 	private MatchDetailsService service;
 
+	@MockitoBean
+	private com.sportpulse.service.LineupsService lineups;
+
+	@Test
+	void routesLineupsToTheLineupsService() throws Exception {
+		mockMvc.perform(get("/api/matches/football/42/lineups")).andExpect(status().isOk());
+		verify(lineups).getLineups("football", 42);
+		mockMvc.perform(get("/api/matches/football/0/lineups")).andExpect(status().isBadRequest());
+		verifyNoMoreInteractions(lineups);
+	}
+
 	@Test
 	void routesTheIdAndSportToTheService() throws Exception {
 		mockMvc.perform(get("/api/matches/hockey/42")).andExpect(status().isOk());

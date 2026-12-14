@@ -87,6 +87,8 @@ describe('Team page', () => {
     expect(page.querySelector('app-favorite-star button')?.getAttribute('aria-label')).toBe(
       'Adaugă FCSB la favorite',
     );
+    expect(page.querySelector('app-team-squad')).not.toBeNull();
+    http.expectOne('/api/teams/football/559/squad');
     http.verify();
   });
 

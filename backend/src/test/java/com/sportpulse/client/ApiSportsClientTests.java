@@ -70,6 +70,15 @@ class ApiSportsClientTests {
 	}
 
 	@Test
+	void aSeasonRefusalKeepsTheSeasonsThePlanAllows() {
+		server.expect(anything()).andRespond(withSuccess(
+				"{\"errors\":{\"plan\":\"Free plans do not have access to this season, try from 2022 to 2024.\"},\"response\":[]}",
+				MediaType.APPLICATION_JSON));
+		var error = assertThrows(ResponseStatusException.class, () -> client.get("football", "/players", Map.of()));
+		assertEquals("Planul API-Sports nu permite accesul la acest sezon. Sezoane disponibile: 2022–2024.", error.getReason());
+	}
+
+	@Test
 	void countsNetworkAttemptsThatFail() {
 		server.expect(anything()).andRespond(withException(new IOException("offline")));
 		assertThrows(Exception.class, () -> client.get("basketball", "/games", Map.of()));

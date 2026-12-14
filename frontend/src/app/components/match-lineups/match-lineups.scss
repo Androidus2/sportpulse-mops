@@ -1,0 +1,204 @@
+:host {
+  display: block;
+}
+
+.lineups {
+  display: grid;
+  gap: 1rem;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--bg-surface);
+}
+
+.retry-btn {
+  border: 0;
+  border-radius: 9px;
+  padding: 0.5rem 0.8rem;
+  background: var(--accent);
+  color: #17220f;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.teams {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+}
+
+.team-lineup {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  padding: 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--bg-surface);
+}
+
+.team-lineup header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.team-lineup header img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+h3 {
+  flex: 1;
+  margin: 0;
+  font-size: 1rem;
+}
+
+h3 a:hover,
+.player-list a:hover {
+  color: var(--accent);
+}
+
+.formation {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.pitch {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1rem 0.5rem;
+  border: 1px solid #2f6b3a;
+  border-radius: 10px;
+  background:
+    linear-gradient(
+      transparent calc(50% - 1px),
+      rgb(255 255 255 / 0.18) 50%,
+      transparent calc(50% + 1px)
+    ),
+    repeating-linear-gradient(#1e5a2b 0 12.5%, #22652f 12.5% 25%);
+}
+
+.pitch-row {
+  display: flex;
+  justify-content: space-around;
+  gap: 0.25rem;
+}
+
+.pitch-player {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  min-width: 0;
+  max-width: 72px;
+  color: #fff;
+}
+
+.shirt {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--bg-main);
+  font-size: 0.8rem;
+  font-weight: 800;
+}
+
+a.pitch-player:hover .shirt {
+  background: var(--accent);
+  color: #17220f;
+}
+
+.pitch-name {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.68rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.7);
+  white-space: nowrap;
+}
+
+h4 {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.player-list {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.player-list li {
+  display: grid;
+  grid-template-columns: 2rem 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+}
+
+.player-list li:last-child {
+  border-bottom: 0;
+}
+
+.number {
+  color: var(--accent);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+small,
+.empty {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.empty,
+.coach {
+  margin: 0;
+}
+
+.coach {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 650;
+}
+
+.coach img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}

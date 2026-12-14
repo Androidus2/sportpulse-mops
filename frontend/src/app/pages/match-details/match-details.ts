@@ -4,6 +4,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 
+import { MatchLineups } from '../../components/match-lineups/match-lineups';
 import { MatchDetailsResponse } from '../../models/fixture';
 import { matchStatusLabel, presentFixture } from '../../models/match-presentation';
 import { Sport, SPORTS } from '../../models/sport';
@@ -23,7 +24,7 @@ function validSport(value: string): value is Sport {
 
 @Component({
   selector: 'app-match-details',
-  imports: [RouterLink],
+  imports: [MatchLineups, RouterLink],
   templateUrl: './match-details.html',
   styleUrl: './match-details.scss',
 })

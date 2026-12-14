@@ -27,7 +27,11 @@ describe('Match details', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    // The lineups section loads on its own; its behaviour is covered by match-lineups.spec.ts.
+    http.match((request) => request.url.endsWith('/lineups'));
+    http.verify();
+  });
 
   function create(sport = 'football', id = '42'): ComponentFixture<MatchDetails> {
     const fixture = TestBed.createComponent(MatchDetails);
@@ -63,6 +67,25 @@ describe('Match details', () => {
       stale: false,
     };
   }
+
+  it('shows the lineups section for the loaded match', () => {
+    const fixture = create();
+    http.expectOne('/api/matches/football/42').flush(response());
+    fixture.detectChanges();
+    http.expectOne('/api/matches/football/42/lineups').flush({
+      sport: 'football',
+      matchId: 42,
+      teams: [],
+      message: 'Formațiile nu sunt disponibile încă',
+      updatedAt: '2026-11-09T20:00:00Z',
+      stale: false,
+    });
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('app-match-lineups')?.textContent).toContain(
+      'Formațiile nu sunt disponibile încă',
+    );
+  });
 
   it('renders real details, including zero scores and halftime values', () => {
     const fixture = create();
@@ -127,6 +150,7 @@ describe('Match details', () => {
     expect(fixture.nativeElement.textContent).toContain('02.07.2026 00:00');
     expect(fixture.nativeElement.textContent).toContain('Europe/Bucharest');
     timezone.selectTimezone('');
+    http.expectOne('/api/matches/football/42/lineups');
     http.expectNone((request) => request.url.startsWith('/api/matches/'));
   });
 

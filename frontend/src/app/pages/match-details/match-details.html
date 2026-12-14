@@ -101,6 +101,7 @@
           <dd>{{ data.referee || '—' }}</dd>
         </div>
       </dl>
+      <app-match-lineups [sport]="data.sport" [matchId]="data.match.id" />
       <p class="updated-at">Actualizat la {{ timezone.formatDateTime(data.updatedAt) }}</p>
     }
   }

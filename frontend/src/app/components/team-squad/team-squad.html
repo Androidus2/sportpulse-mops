@@ -1,0 +1,60 @@
+<section class="squad" aria-labelledby="squad-title">
+  <h2 id="squad-title">Lotul de jucători</h2>
+
+  @if (state().loading) {
+    <p class="notice" role="status">Se încarcă lotul…</p>
+  } @else if (state().error; as message) {
+    <div class="notice" role="alert">
+      <span>{{ message }}</span>
+      <button type="button" class="retry-btn" (click)="retry()">Reîncearcă</button>
+    </div>
+  } @else if (state().data; as squad) {
+    @if (squad.message) {
+      <p class="notice" role="status">{{ squad.message }}</p>
+    } @else {
+      @if (squad.stale) {
+        <p class="notice" role="status">
+          Lotul nu a putut fi actualizat. Se afișează datele salvate la
+          {{ timezone.formatDateTime(squad.updatedAt) }}.
+        </p>
+      }
+      @for (group of squad.groups; track group.key) {
+        <section class="squad-group" [attr.aria-labelledby]="'squad-' + group.key">
+          <h3 [id]="'squad-' + group.key">
+            {{ group.label }} <small>{{ group.players.length }}</small>
+          </h3>
+          <ul class="player-grid">
+            @for (player of group.players; track player.id) {
+              <li>
+                <a class="player-card" [routerLink]="['/players', squad.sport, player.id]">
+                  <span class="photo" aria-hidden="true">
+                    @if (player.photo) {
+                      <img
+                        [src]="player.photo"
+                        alt=""
+                        loading="lazy"
+                        (error)="hideBrokenImage($event)"
+                      />
+                    }
+                  </span>
+                  <span class="player-name">{{ player.name }}</span>
+                  <span class="player-meta">
+                    <span
+                      class="number"
+                      [attr.aria-label]="'Număr ' + (player.number ?? 'necunoscut')"
+                    >
+                      #{{ player.number ?? '—' }}
+                    </span>
+                    <span class="age">{{
+                      player.age !== null ? player.age + ' ani' : 'Vârstă —'
+                    }}</span>
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+  }
+</section>

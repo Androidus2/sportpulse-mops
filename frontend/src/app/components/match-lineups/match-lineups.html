@@ -1,0 +1,104 @@
+<section class="lineups" aria-labelledby="lineups-title">
+  <h2 id="lineups-title">Formații</h2>
+
+  @if (state().loading) {
+    <p class="notice" role="status">Se încarcă formațiile…</p>
+  } @else if (state().error; as message) {
+    <div class="notice" role="alert">
+      <span>{{ message }}</span>
+      <button type="button" class="retry-btn" (click)="retry()">Reîncearcă</button>
+    </div>
+  } @else if (state().data; as data) {
+    @if (data.message) {
+      <p class="notice" role="status">{{ data.message }}</p>
+    } @else {
+      <div class="teams">
+        @for (team of data.teams; track $index; let teamIndex = $index) {
+          <article class="team-lineup" [attr.aria-label]="'Formația ' + (team.team || 'echipei')">
+            <header>
+              @if (team.logo) {
+                <img [src]="team.logo" alt="" (error)="hideBrokenImage($event)" />
+              }
+              <h3>
+                @if (team.teamId) {
+                  <a [routerLink]="['/teams', data.sport, team.teamId]">{{ team.team || '—' }}</a>
+                } @else {
+                  {{ team.team || '—' }}
+                }
+              </h3>
+              <span class="formation" aria-label="Sistem de joc">{{ team.formation || '—' }}</span>
+            </header>
+
+            @if (pitches()[teamIndex]; as rows) {
+              <div class="pitch" aria-hidden="true">
+                @for (row of rows; track $index) {
+                  <div class="pitch-row">
+                    @for (player of row; track $index) {
+                      @if (player.id) {
+                        <a
+                          class="pitch-player"
+                          [routerLink]="['/players', data.sport, player.id]"
+                          tabindex="-1"
+                        >
+                          <span class="shirt">{{ player.number ?? '' }}</span>
+                          <span class="pitch-name">{{ surname(player) }}</span>
+                        </a>
+                      } @else {
+                        <span class="pitch-player">
+                          <span class="shirt">{{ player.number ?? '' }}</span>
+                          <span class="pitch-name">{{ surname(player) }}</span>
+                        </span>
+                      }
+                    }
+                  </div>
+                }
+              </div>
+            }
+
+            <h4>Titulari</h4>
+            <ul class="player-list starters">
+              @for (player of team.startXI; track $index) {
+                <li>
+                  <span class="number">{{ player.number ?? '—' }}</span>
+                  @if (player.id) {
+                    <a [routerLink]="['/players', data.sport, player.id]">{{ player.name }}</a>
+                  } @else {
+                    <span>{{ player.name }}</span>
+                  }
+                  <small>{{ player.position || '' }}</small>
+                </li>
+              }
+            </ul>
+
+            <h4>Rezerve</h4>
+            @if (team.substitutes.length === 0) {
+              <p class="empty">Nu sunt rezerve anunțate.</p>
+            } @else {
+              <ul class="player-list substitutes">
+                @for (player of team.substitutes; track $index) {
+                  <li>
+                    <span class="number">{{ player.number ?? '—' }}</span>
+                    @if (player.id) {
+                      <a [routerLink]="['/players', data.sport, player.id]">{{ player.name }}</a>
+                    } @else {
+                      <span>{{ player.name }}</span>
+                    }
+                    <small>{{ player.position || '' }}</small>
+                  </li>
+                }
+              </ul>
+            }
+
+            <h4>Antrenor</h4>
+            <p class="coach">
+              @if (team.coach?.photo) {
+                <img [src]="team.coach!.photo" alt="" (error)="hideBrokenImage($event)" />
+              }
+              {{ team.coach?.name || '—' }}
+            </p>
+          </article>
+        }
+      </div>
+    }
+  }
+</section>

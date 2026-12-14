@@ -24,6 +24,7 @@ import com.sportpulse.service.ApiRequestUsageService;
 @Component
 public class ApiSportsClient {
 
+	private static final Pattern PLAN_SEASON_RANGE = Pattern.compile("season, try from (\\d{4}) to (\\d{4})");
 	private static final Pattern PLAN_DATE_RANGE = Pattern.compile("try from (\\d{4}-\\d{2}-\\d{2}) to (\\d{4}-\\d{2}-\\d{2})");
 	private final RestTemplate restTemplate;
 	private final ApiSportsConfig config;
@@ -92,6 +93,11 @@ public class ApiSportsClient {
 	}
 
 	private String planRestriction(String providerMessage) {
+		var seasons = PLAN_SEASON_RANGE.matcher(providerMessage);
+		if (seasons.find()) {
+			return "Planul API-Sports nu permite accesul la acest sezon. Sezoane disponibile: " + seasons.group(1)
+					+ "–" + seasons.group(2) + ".";
+		}
 		String message = "Planul API-Sports nu permite accesul la data selectată.";
 		var range = PLAN_DATE_RANGE.matcher(providerMessage);
 		if (range.find()) {

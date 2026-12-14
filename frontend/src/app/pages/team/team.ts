@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 
 import { FavoriteStar } from '../../components/favorite-star/favorite-star';
+import { TeamSquad } from '../../components/team-squad/team-squad';
 import { Sport, SPORTS } from '../../models/sport';
 import { OUTCOME_LABELS, Outcome, TeamResponse } from '../../models/team';
 import { TeamsService } from '../../services/teams.service';
@@ -22,7 +23,7 @@ function validSport(value: string): value is Sport {
 
 @Component({
   selector: 'app-team',
-  imports: [FavoriteStar, RouterLink],
+  imports: [FavoriteStar, RouterLink, TeamSquad],
   templateUrl: './team.html',
   styleUrl: './team.scss',
 })

@@ -23,6 +23,17 @@ class TeamControllerTests {
 
 	@Autowired private MockMvc mvc;
 	@MockitoBean private TeamService service;
+	@MockitoBean private com.sportpulse.service.SquadService squads;
+
+	@Test
+	void returnsTheSquad() throws Exception {
+		when(squads.getSquad("football", 559)).thenReturn(new com.sportpulse.dto.players.SquadResponse("football", 559,
+				List.of(new com.sportpulse.dto.players.SquadResponse.SquadGroup("goalkeepers", "Portari", List.of())),
+				null, Instant.EPOCH, false));
+		mvc.perform(get("/api/teams/football/559/squad")).andExpect(status().isOk())
+				.andExpect(jsonPath("$.groups[0].label").value("Portari"));
+		mvc.perform(get("/api/teams/tennis/559/squad")).andExpect(status().isBadRequest());
+	}
 
 	@Test
 	void returnsTheTeam() throws Exception {

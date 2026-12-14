@@ -1,0 +1,165 @@
+<section class="player-page" [attr.aria-busy]="state().loading">
+  <a class="back-link" routerLink="/">← Înapoi la meciuri</a>
+
+  @if (state().loading && !state().data) {
+    <p class="notice" role="status">Se încarcă profilul jucătorului…</p>
+  } @else if (state().error; as message) {
+    <div class="notice" role="alert">
+      <span>{{ message }}</span>
+      <button type="button" class="retry-btn" (click)="retry()">Reîncearcă</button>
+    </div>
+  } @else if (state().data; as player) {
+    @if (player.stale) {
+      <p class="notice" role="status">
+        Datele nu au putut fi actualizate. Se afișează ultimele date salvate la
+        {{ timezone.formatDateTime(player.updatedAt) }}.
+      </p>
+    }
+
+    <header class="player-header">
+      <div class="photo" aria-hidden="true">
+        @if (player.photo) {
+          <img [src]="player.photo" alt="" (error)="hideBrokenImage($event)" />
+        }
+      </div>
+      <div>
+        <p class="eyebrow">{{ player.position || 'Jucător' }}</p>
+        <h1>{{ player.name || 'Jucător' }}</h1>
+        @if (fullName()) {
+          <p class="full-name">{{ fullName() }}</p>
+        }
+      </div>
+    </header>
+
+    <dl class="player-info">
+      <div>
+        <dt>Vârstă</dt>
+        <dd>
+          {{ player.age !== null ? player.age + ' ani' : '—' }}
+          @if (player.birthDate) {
+            <small>născut la {{ formatDate(player.birthDate) }}</small>
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>Naționalitate</dt>
+        <dd>{{ player.nationality || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Înălțime</dt>
+        <dd>{{ player.height || '—' }}</dd>
+      </div>
+      <div>
+        <dt>Poziție</dt>
+        <dd>{{ player.position || '—' }}</dd>
+      </div>
+    </dl>
+
+    <section class="stats" aria-labelledby="stats-title">
+      <div class="stats-header">
+        <h2 id="stats-title">Statistici sezon</h2>
+        <label>
+          <span>Sezon</span>
+          <select
+            [value]="player.season"
+            [disabled]="state().loading"
+            (change)="selectSeason($any($event.target).value)"
+          >
+            @for (season of player.seasons; track season) {
+              <option [value]="season" [selected]="season === player.season">
+                {{ seasonLabel(season) }}
+              </option>
+            }
+          </select>
+        </label>
+      </div>
+
+      @if (state().loading) {
+        <p class="notice" role="status">Se încarcă statisticile…</p>
+      } @else if (player.statsMessage || !player.totals) {
+        <p class="notice stats-missing" role="status">
+          {{ player.statsMessage || 'Statisticile nu sunt disponibile pentru acest sezon.' }}
+        </p>
+      } @else {
+        <ul class="totals" aria-label="Totaluri sezon {{ seasonLabel(player.season) }}">
+          <li>
+            <strong>{{ player.totals.appearances }}</strong
+            ><span>Meciuri</span>
+          </li>
+          <li>
+            <strong>{{ player.totals.minutes }}</strong
+            ><span>Minute</span>
+          </li>
+          <li>
+            <strong>{{ player.totals.goals }}</strong
+            ><span>Goluri</span>
+          </li>
+          <li>
+            <strong>{{ player.totals.assists }}</strong
+            ><span>Pase decisive</span>
+          </li>
+          <li>
+            <strong
+              ><span class="card yellow" aria-hidden="true"></span
+              >{{ player.totals.yellowCards }}</strong
+            >
+            <span>Cartonașe galbene</span>
+          </li>
+          <li>
+            <strong
+              ><span class="card red" aria-hidden="true"></span>{{ player.totals.redCards }}</strong
+            >
+            <span>Cartonașe roșii</span>
+          </li>
+        </ul>
+
+        <div class="table-wrap">
+          <table>
+            <caption>
+              Pe competiții
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Competiție</th>
+                <th scope="col">Echipă</th>
+                <th scope="col" title="Meciuri disputate">M</th>
+                <th scope="col" title="Minute jucate">Min</th>
+                <th scope="col" title="Goluri">G</th>
+                <th scope="col" title="Pase decisive">PD</th>
+                <th scope="col" title="Cartonașe galbene">CG</th>
+                <th scope="col" title="Cartonașe roșii">CR</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of player.competitions; track $index) {
+                <tr>
+                  <th scope="row">
+                    {{ line.competition || '—' }}
+                    @if (line.country) {
+                      <small>{{ line.country }}</small>
+                    }
+                  </th>
+                  <td>
+                    @if (line.teamId) {
+                      <a [routerLink]="['/teams', player.sport, line.teamId]">{{
+                        line.team || '—'
+                      }}</a>
+                    } @else {
+                      {{ line.team || '—' }}
+                    }
+                  </td>
+                  <td>{{ line.stats.appearances }}</td>
+                  <td>{{ line.stats.minutes }}</td>
+                  <td>{{ line.stats.goals }}</td>
+                  <td>{{ line.stats.assists }}</td>
+                  <td>{{ line.stats.yellowCards }}</td>
+                  <td>{{ line.stats.redCards }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</section>
