@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 
 import { FavoriteStar } from '../../components/favorite-star/favorite-star';
@@ -18,7 +19,7 @@ interface StandingsState {
 
 @Component({
   selector: 'app-standings',
-  imports: [FavoriteStar],
+  imports: [FavoriteStar, RouterLink],
   templateUrl: './standings.html',
   styleUrl: './standings.scss',
 })

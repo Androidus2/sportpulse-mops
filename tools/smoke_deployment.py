@@ -33,7 +33,8 @@ def main():
         time.sleep(2)
 
     paths = ["/", "/standings", "/favorites", "/login", "/matches/42",
-             "/matches/football/42", "/matches/basketball/42", "/matches/hockey/42"]
+             "/matches/football/42", "/matches/basketball/42", "/matches/hockey/42",
+             "/teams/football/42"]
     for path in paths:
         content_type, body = fetch(base_url, path)
         if content_type != "text/html" or "<app-root>" not in body:

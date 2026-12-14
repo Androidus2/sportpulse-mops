@@ -191,4 +191,15 @@ describe('Match details', () => {
     harness.detectChanges();
     expect(TestBed.inject(Router).url).toBe('/matches/football/42');
   });
+
+  it('links each team with a known id to its team page', () => {
+    const fixture = create();
+    http
+      .expectOne('/api/matches/football/42')
+      .flush({ ...response(), match: { ...response().match, homeTeamId: 7, awayTeamId: null } });
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+    expect(page.querySelector('a[href="/teams/football/7"]')?.textContent).toContain('Home FC');
+    expect(page.querySelectorAll('a.team-link').length).toBe(1);
+  });
 });

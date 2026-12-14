@@ -29,7 +29,15 @@
             @if (game.homeLogo) {
               <img [src]="game.homeLogo" alt="" (error)="hideBrokenImage($event)" />
             }
-            <h2>{{ game.homeTeam }}</h2>
+            <h2>
+              @if (data.match.homeTeamId) {
+                <a class="team-link" [routerLink]="['/teams', data.sport, data.match.homeTeamId]">{{
+                  game.homeTeam
+                }}</a>
+              } @else {
+                {{ game.homeTeam }}
+              }
+            </h2>
             <span class="team-role">Gazde</span>
           </div>
           <div class="score-summary">
@@ -45,7 +53,15 @@
             @if (game.awayLogo) {
               <img [src]="game.awayLogo" alt="" (error)="hideBrokenImage($event)" />
             }
-            <h2>{{ game.awayTeam }}</h2>
+            <h2>
+              @if (data.match.awayTeamId) {
+                <a class="team-link" [routerLink]="['/teams', data.sport, data.match.awayTeamId]">{{
+                  game.awayTeam
+                }}</a>
+              } @else {
+                {{ game.awayTeam }}
+              }
+            </h2>
             <span class="team-role">Oaspeți</span>
           </div>
         </div>
