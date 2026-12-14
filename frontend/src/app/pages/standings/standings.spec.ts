@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
 import { HealthService } from '../../services/health.service';
@@ -19,6 +20,7 @@ describe('Standings cache and error presentation', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
+        provideRouter([]),
         { provide: HealthService, useValue: { getHealth: () => of({ status: 'UP' }) } },
       ],
     });
@@ -154,7 +156,17 @@ describe('Standings cache and error presentation', () => {
       );
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('nu sunt disponibile încă');
-    expect(fixture.nativeElement.textContent).not.toContain('Sezonul 2023');
     expect(fixture.nativeElement.querySelector('table')).toBeNull();
+  });
+
+  it('uses the competition, sport and season from a direct link', () => {
+    const fixture = TestBed.createComponent(Standings);
+    fixture.componentRef.setInput('sport', 'basketball');
+    fixture.componentRef.setInput('league', '12');
+    fixture.componentRef.setInput('season', '2023-2024');
+    fixture.detectChanges();
+    http.expectOne('/api/standings?sport=basketball&league=12&season=2023-2024').flush(response());
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Sezonul 2023-2024');
   });
 });

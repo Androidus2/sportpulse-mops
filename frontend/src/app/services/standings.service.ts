@@ -8,14 +8,14 @@ export interface StandingRow {
   position: number;
   team: string;
   mark: string;
-  played: number;
-  won: number;
-  drawn: number;
-  lost: number;
-  goalsFor: number;
-  goalsAgainst: number;
-  goalDiff: number;
-  points: number;
+  played: number | null;
+  won: number | null;
+  drawn: number | null;
+  lost: number | null;
+  goalsFor: number | null;
+  goalsAgainst: number | null;
+  goalDiff: number | null;
+  points: number | null;
   form: string[];
   zone?: string | null;
   teamId?: number | null;
@@ -27,7 +27,7 @@ export interface StandingsTable {
   group?: string | null;
   rows: StandingRow[];
   leagueId?: number | null;
-  season?: number | null;
+  season?: string | number | null;
 }
 
 export interface StandingsResponse {

@@ -43,6 +43,7 @@ interface ScheduleMatch {
 
 interface ScheduleCompetition {
   id?: number;
+  season?: string | null;
   logo?: string | null;
   name: string;
   country: string;

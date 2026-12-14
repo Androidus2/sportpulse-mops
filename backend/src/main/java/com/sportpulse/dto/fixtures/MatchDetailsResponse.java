@@ -4,10 +4,10 @@ import java.time.Instant;
 
 public record MatchDetailsResponse(String sport, FixturesResponse.Match match, String competition,
 		String country, String round, String venue, String referee, Integer halftimeHome, Integer halftimeAway,
-		Instant updatedAt, boolean stale) {
+		Instant updatedAt, boolean stale, Integer competitionId, String season) {
 
 	public MatchDetailsResponse asStale() {
 		return new MatchDetailsResponse(sport, match, competition, country, round, venue, referee,
-				halftimeHome, halftimeAway, updatedAt, true);
+				halftimeHome, halftimeAway, updatedAt, true, competitionId, season);
 	}
 }

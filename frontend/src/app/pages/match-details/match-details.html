@@ -70,7 +70,22 @@
       <dl class="match-info">
         <div>
           <dt>Competiție</dt>
-          <dd>{{ data.competition || '—' }}</dd>
+          <dd>
+            {{ data.competition || '—' }}
+            @if (data.competitionId) {
+              <a
+                class="team-link"
+                routerLink="/standings"
+                [queryParams]="{
+                  sport: data.sport,
+                  league: data.competitionId,
+                  season: data.season,
+                }"
+              >
+                Vezi clasamentul
+              </a>
+            }
+          </dd>
         </div>
         <div>
           <dt>Țară</dt>

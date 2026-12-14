@@ -93,7 +93,7 @@ public class FixturesService {
 			var league = matches.getFirst().league();
 			var rows = matches.stream().map(this::mapMatch).toList();
 			competitions.add(new FixturesResponse.Competition(league.id(), league.name(), league.country(),
-					league.logo(), league.round(), rows));
+					league.logo(), league.round(), rows, league.season()));
 		}
 		return new FixturesResponse(competitions, Instant.now(), false);
 	}
@@ -119,7 +119,7 @@ public class FixturesService {
 			var matches = games.stream().map(game -> mapGame(game, sport)).toList();
 			competitions.add(new FixturesResponse.Competition(league.id(), league.name(),
 					first.country() == null ? null : first.country().name(), league.logo(),
-					first.week() == null ? first.stage() : first.week(), matches));
+					first.week() == null ? first.stage() : first.week(), matches, league.season()));
 		}
 		return new FixturesResponse(competitions, Instant.now(), false);
 	}

@@ -117,6 +117,19 @@
             </div>
             <div>
               <h3>{{ competition.name }}</h3>
+              @if (competition.id) {
+                <a
+                  class="competition-standing-link"
+                  routerLink="/standings"
+                  [queryParams]="{
+                    sport: selectedSport(),
+                    league: competition.id,
+                    season: competition.season,
+                  }"
+                >
+                  Clasament
+                </a>
+              }
               <p>
                 {{ competition.country }}
                 @if (competition.round) {

@@ -326,3 +326,23 @@ a.team-name:focus-visible {
   color: var(--accent);
   text-decoration: underline;
 }
+.season-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--muted);
+}
+
+.season-form input,
+.season-form button {
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.7rem;
+  background: var(--bg-surface);
+  color: var(--text);
+}
+
+.season-form input {
+  width: 8rem;
+}

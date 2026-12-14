@@ -101,8 +101,25 @@ class StandingsServiceTests {
 
 	@ParameterizedTest
 	@ValueSource(strings = { "basketball", "hockey" })
-	void unsupportedStandingsAreExplicitAndDoNotCallTheApi(String sport) {
-		assertEquals(501, assertThrows(ResponseStatusException.class, () -> service.getStandings(sport, "116", "2023")).getStatusCode().value());
-		verifyNoInteractions(client, repository);
+	void mapsOtherSportsGroupsWithoutInventingMissingStatistics(String sport) throws Exception {
+		when(client.get(sport, "/standings", Map.of("league", "116", "season", "2023"))).thenReturn(mapper.readTree("""
+				{"response":[[
+				  {"position":2,"team":{"id":1,"name":"Alpha"},"league":{"id":116,"name":"League"},
+				   "group":{"name":"East"},"games":{"played":9,"win":{"total":6},"lose":3},
+				   "points":%s,"goals":{"for":22,"against":18},"description":"Promotion"},
+				  {"position":1,"team":{"id":2,"name":"Bravo"},"league":{"id":116,"name":"League"},"group":{"name":"East"}},
+				  {"position":1,"team":{"id":3,"name":"Charlie"},"league":{"id":116,"name":"League"},"group":{"name":"West"}}
+				]]}
+				""".formatted(sport.equals("basketball") ? "{\"for\":750,\"against\":700}" : "15")));
+		var tables = service.getStandings(sport, "116", "2023").standings();
+		assertEquals(List.of("East", "West"), tables.stream().map(StandingsResponse.StandingsTable::group).toList());
+		var row = tables.getFirst().rows().get(1);
+		assertEquals("Alpha", row.team());
+		assertEquals(6, row.won());
+		assertEquals(3, row.lost());
+		assertNull(row.drawn());
+		assertEquals(sport.equals("basketball") ? 50 : 4, row.goalDiff());
+		assertEquals(sport.equals("basketball") ? null : 15, row.points());
+		assertEquals("champions", row.zone());
 	}
 }
