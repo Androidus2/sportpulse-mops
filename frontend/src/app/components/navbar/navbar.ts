@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 import { SPORTS } from '../../models/sport';
+import { AuthService } from '../../services/auth.service';
 import { SportSelectionService } from '../../services/sport-selection.service';
 
 @Component({
@@ -13,6 +14,8 @@ import { SportSelectionService } from '../../services/sport-selection.service';
 export class Navbar {
   private readonly sportSelection = inject(SportSelectionService);
   private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
+  protected readonly user = this.auth.user;
   protected readonly sports = SPORTS;
   protected readonly selectedSport = this.sportSelection.selectedSport;
 
@@ -21,5 +24,9 @@ export class Navbar {
     if (this.router.url.startsWith('/matches/')) {
       void this.router.navigate(['/']);
     }
+  }
+
+  protected logout(): void {
+    this.auth.logout().subscribe(() => void this.router.navigateByUrl('/'));
   }
 }

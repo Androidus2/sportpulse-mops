@@ -1,0 +1,55 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+
+import { AuthService } from './auth.service';
+
+describe('AuthService', () => {
+  let http: HttpTestingController;
+  let auth: AuthService;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    http = TestBed.inject(HttpTestingController);
+    auth = TestBed.inject(AuthService);
+  });
+
+  afterEach(() => http.verify());
+
+  it('treats a 401 from /me as a visitor and asks the server only once', () => {
+    const results: unknown[] = [];
+    auth.ensureLoaded().subscribe((user) => results.push(user));
+    auth.ensureLoaded().subscribe((user) => results.push(user));
+    http.expectOne('/api/auth/me').flush({}, { status: 401, statusText: 'Unauthorized' });
+    auth.ensureLoaded().subscribe((user) => results.push(user));
+    expect(results).toEqual([null, null, null]);
+    expect(auth.isAuthenticated()).toBe(false);
+  });
+
+  it('keeps the user after login and registration', () => {
+    auth.login('ana@example.com', 'parola123').subscribe();
+    const login = http.expectOne('/api/auth/login');
+    expect(login.request.method).toBe('POST');
+    expect(login.request.body).toEqual({ email: 'ana@example.com', password: 'parola123' });
+    login.flush({ email: 'ana@example.com' });
+    expect(auth.user()).toEqual({ email: 'ana@example.com' });
+
+    auth.register('ion@example.com', 'parola123').subscribe();
+    http
+      .expectOne('/api/auth/register')
+      .flush({ email: 'ion@example.com' }, { status: 201, statusText: 'Created' });
+    expect(auth.user()?.email).toBe('ion@example.com');
+  });
+
+  it('forgets the user on logout even when the server cannot be reached', () => {
+    auth.login('ana@example.com', 'parola123').subscribe();
+    http.expectOne('/api/auth/login').flush({ email: 'ana@example.com' });
+    let done = false;
+    auth.logout().subscribe(() => (done = true));
+    expect(auth.isAuthenticated()).toBe(false);
+    http.expectOne('/api/auth/logout').flush(null, { status: 503, statusText: 'Unavailable' });
+    expect(done).toBe(true);
+  });
+});

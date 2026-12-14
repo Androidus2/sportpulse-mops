@@ -11,6 +11,8 @@ Pagina fiecărui meci are un URL direct, cu detalii pentru toate cele trei sport
 
 Selectorul „Fus orar” folosește implicit zona browserului și poate salva o preferință locală. Programul, zilele calendaristice, detaliile meciurilor și marcajele de actualizare urmează fusul ales. Domeniul implementat și criteriul de autentificare rămas în așteptare sunt explicate în [docs/Timezone_Preference.md](docs/Timezone_Preference.md).
 
+Conturile se creează cu email și parolă; autentificarea folosește o sesiune JWT de 7 zile într-un cookie HttpOnly, cu blocare temporară după 5 încercări eșuate. Vezi [docs/Authentication.md](docs/Authentication.md).
+
 ## Rulare locală
 
 Pentru rulare publică, independentă de laptop, sunt disponibile CI GitHub Actions și configurarea unui singur serviciu Render Free. Pașii de conectare a conturilor, secretele necesare și limitele gratuite sunt în [docs/CI_CD_Render.md](docs/CI_CD_Render.md).
