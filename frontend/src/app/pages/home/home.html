@@ -96,6 +96,9 @@
         {{ timezone.formatDateTime(schedule().data?.updatedAt) }}.
       </p>
     }
+    @if (popularError(); as message) {
+      <p class="demo-notice" role="alert">{{ message }}</p>
+    }
     @for (competition of competitions(); track competition.id ?? competition.name) {
       <article class="league-card">
         <header class="league-header">
@@ -122,6 +125,22 @@
               </p>
             </div>
           </div>
+          @if (competition.id && isAdmin()) {
+            <button
+              type="button"
+              class="popular-btn"
+              [class.active]="site.isPopular(selectedSport(), competition.id)"
+              [attr.aria-pressed]="site.isPopular(selectedSport(), competition.id)"
+              [attr.aria-label]="
+                (site.isPopular(selectedSport(), competition.id) ? 'Nu mai marca ' : 'Marchează ') +
+                competition.name +
+                ' ca populară'
+              "
+              (click)="togglePopular(competition)"
+            >
+              Populară
+            </button>
+          }
           @if (competition.id) {
             <app-favorite-star
               type="competition"

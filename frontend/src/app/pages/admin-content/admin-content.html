@@ -1,0 +1,94 @@
+<section class="admin-page">
+  <app-admin-tabs />
+  <div>
+    <p class="eyebrow">ADMINISTRARE</p>
+    <h1>Sporturi și competiții</h1>
+    <p class="muted">Modificările se aplică imediat, fără redeploy.</p>
+  </div>
+
+  @if (error(); as message) {
+    <p class="notice error" role="alert">{{ message }}</p>
+  }
+  @if (saved(); as message) {
+    <p class="notice" role="status">{{ message }}</p>
+  }
+
+  <section class="card" aria-labelledby="sports-heading">
+    <h2 id="sports-heading">Sporturi afișate</h2>
+    <p class="muted">
+      Un sport dezactivat dispare din meniu și nu mai face cereri către API-Sports. Cel puțin un
+      sport rămâne activ.
+    </p>
+    <ul class="toggles">
+      @for (sport of sports; track sport.id) {
+        <li>
+          <label>
+            <input
+              type="checkbox"
+              [checked]="enabled(sport.id)"
+              [disabled]="busy()"
+              (change)="toggleSport(sport.id, $event)"
+            />
+            <span>{{ sport.label }}</span>
+          </label>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="popular-heading">
+    <h2 id="popular-heading">Competiții populare</h2>
+    <p class="muted">
+      Apar primele în lista de meciuri, în ordinea în care au fost marcate. Le puteți marca și din
+      lista de meciuri, cu butonul „Populară”.
+    </p>
+    @if (popular().length === 0) {
+      <p class="muted">Nu există competiții populare.</p>
+    } @else {
+      <ol class="popular-list">
+        @for (item of popular(); track item.sport + item.id) {
+          <li>
+            <span>
+              {{ item.name }}
+              <small>{{ sportLabel(item.sport) }} · #{{ item.id }}</small>
+            </span>
+            <button
+              type="button"
+              class="remove-btn"
+              [disabled]="busy()"
+              [attr.aria-label]="'Elimină ' + item.name + ' din populare'"
+              (click)="remove(item.sport, item.id, item.name)"
+            >
+              Elimină
+            </button>
+          </li>
+        }
+      </ol>
+    }
+
+    <form
+      class="add-form"
+      novalidate
+      (submit)="add($event)"
+      aria-label="Adaugă competiție populară"
+    >
+      <label>
+        Sport
+        <select [value]="newSport()" (change)="onInput('sport', $event)">
+          @for (sport of sports; track sport.id) {
+            <option [value]="sport.id">{{ sport.label }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        ID competiție (API-Sports)
+        <input inputmode="numeric" [value]="newId()" (input)="onInput('id', $event)" />
+      </label>
+      <label>
+        Nume
+        <input [value]="newName()" (input)="onInput('name', $event)" />
+      </label>
+      <button type="submit" class="primary" [disabled]="busy()">Adaugă</button>
+    </form>
+  </section>
+</section>

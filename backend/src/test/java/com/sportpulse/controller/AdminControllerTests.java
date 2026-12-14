@@ -29,6 +29,8 @@ import jakarta.servlet.http.Cookie;
 @TestPropertySource(properties = "auth.admin-emails=boss@example.com")
 class AdminControllerTests {
 
+	@MockitoBean private com.sportpulse.service.ContentSettingsService contentSettings;
+
 	@Autowired private MockMvc mvc;
 	@MockitoBean private AuthService auth;
 	@MockitoBean private ApiUsageReportService usage;
@@ -53,5 +55,31 @@ class AdminControllerTests {
 		when(usage.report()).thenReturn(new ApiUsageReport(List.of(), 80, Instant.EPOCH));
 		mvc.perform(get("/api/admin/api-usage").cookie(new Cookie("sportpulse_session", "t")))
 				.andExpect(status().isOk()).andExpect(jsonPath("$.warningPercent").value(80));
+	}
+
+	@Test
+	void onlyAdminsChangeSportsAndPopularCompetitions() throws Exception {
+		when(auth.currentUser("t")).thenReturn(Optional.of(user("ana@example.com")));
+		mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/api/admin/sports/hockey")
+				.cookie(new Cookie("sportpulse_session", "t")).contentType("application/json")
+				.content("{\"enabled\":false}")).andExpect(status().isForbidden());
+		verifyNoInteractions(contentSettings);
+
+		when(auth.currentUser("a")).thenReturn(Optional.of(user("boss@example.com")));
+		var settings = new com.sportpulse.dto.settings.SiteSettings(List.of(), List.of());
+		when(contentSettings.setSportEnabled("hockey", false)).thenReturn(settings);
+		when(contentSettings.addPopular("football", 283, "Liga I")).thenReturn(settings);
+		when(contentSettings.removePopular("football", 283)).thenReturn(settings);
+		mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/api/admin/sports/hockey")
+				.cookie(new Cookie("sportpulse_session", "a")).contentType("application/json")
+				.content("{\"enabled\":false}")).andExpect(status().isOk());
+		mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put("/api/admin/popular/football/283")
+				.cookie(new Cookie("sportpulse_session", "a")).contentType("application/json")
+				.content("{\"name\":\"Liga I\"}")).andExpect(status().isOk());
+		mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete("/api/admin/popular/football/283")
+				.cookie(new Cookie("sportpulse_session", "a"))).andExpect(status().isOk());
+		verify(contentSettings).setSportEnabled("hockey", false);
+		verify(contentSettings).addPopular("football", 283, "Liga I");
+		verify(contentSettings).removePopular("football", 283);
 	}
 }

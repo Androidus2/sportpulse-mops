@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 
+import { AdminTabs } from '../../components/admin-tabs/admin-tabs';
 import { ApiUsageReport, DayUsage, SportUsage } from '../../models/api-usage';
 import { SPORTS } from '../../models/sport';
 import { AdminService } from '../../services/admin.service';
@@ -16,6 +17,7 @@ interface UsageState {
 
 @Component({
   selector: 'app-api-usage',
+  imports: [AdminTabs],
   templateUrl: './api-usage.html',
   styleUrl: './api-usage.scss',
 })

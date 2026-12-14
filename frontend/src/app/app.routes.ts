@@ -36,6 +36,13 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/favorites/favorites').then((m) => m.Favorites),
   },
   {
+    path: 'admin/content',
+    title: 'Sporturi și competiții | SportPulse',
+    canActivate: [adminGuard],
+    loadComponent: () =>
+      import('./pages/admin-content/admin-content').then((m) => m.AdminContent),
+  },
+  {
     path: 'admin/api-usage',
     title: 'Consum API | SportPulse',
     canActivate: [adminGuard],

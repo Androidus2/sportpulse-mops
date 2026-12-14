@@ -13,14 +13,18 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.sportpulse.dto.fixtures.MatchDetailsResponse;
 import com.sportpulse.service.MatchDetailsService;
+import com.sportpulse.service.ContentSettingsService;
 
 @RestController
 @RequestMapping("/api/matches")
 public class MatchDetailsController {
 
+	private final ContentSettingsService settings;
+
 	private final MatchDetailsService service;
 
-	public MatchDetailsController(MatchDetailsService service) {
+	public MatchDetailsController(MatchDetailsService service, ContentSettingsService settings) {
+		this.settings = settings;
 		this.service = service;
 	}
 
@@ -29,6 +33,7 @@ public class MatchDetailsController {
 		if (!Set.of("football", "basketball", "hockey").contains(sport) || id <= 0) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Sport sau identificator de meci invalid.");
 		}
+		settings.requireEnabled(sport);
 		return service.getMatch(sport, id);
 	}
 

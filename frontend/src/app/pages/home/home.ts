@@ -5,6 +5,8 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 
 import { FavoriteStar } from '../../components/favorite-star/favorite-star';
+import { AuthService } from '../../services/auth.service';
+import { SiteSettingsService, settingsError } from '../../services/site-settings.service';
 import { SPORTS } from '../../models/sport';
 import { FixturesResponse } from '../../models/fixture';
 import { isLiveMatch, MatchStatus, presentFixture } from '../../models/match-presentation';
@@ -134,8 +136,33 @@ export class Home {
           .filter((match) => !filters.liveOnly || isLiveMatch(match.status, this.selectedSport()))
           .map((match) => presentFixture(match, this.selectedSport(), this.timezone.timeZone())),
       }))
-      .filter((competition) => competition.matches.length > 0);
+      .filter((competition) => competition.matches.length > 0)
+      .map((competition, index) => ({
+        competition,
+        index,
+        rank: competition.id ? this.site.popularRank(this.selectedSport(), competition.id) : -1,
+      }))
+      .sort((a, b) => {
+        if (a.rank >= 0 && b.rank >= 0) return a.rank - b.rank;
+        if (a.rank >= 0) return -1;
+        if (b.rank >= 0) return 1;
+        return a.index - b.index;
+      })
+      .map(({ competition }) => competition);
   });
+  protected readonly site = inject(SiteSettingsService);
+  protected readonly isAdmin = inject(AuthService).isAdmin;
+  protected readonly popularError = signal<string | null>(null);
+
+  protected togglePopular(competition: { id?: number; name: string }): void {
+    if (!competition.id) return;
+    const sport = this.selectedSport();
+    const request = this.site.isPopular(sport, competition.id)
+      ? this.site.removePopular(sport, competition.id)
+      : this.site.addPopular(sport, competition.id, competition.name);
+    this.popularError.set(null);
+    request.subscribe({ error: (error) => this.popularError.set(settingsError(error)) });
+  }
   protected readonly totalMatches = computed(() =>
     this.allCompetitions().reduce((total, competition) => total + competition.matches.length, 0),
   );

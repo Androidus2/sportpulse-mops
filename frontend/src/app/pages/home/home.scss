@@ -496,3 +496,21 @@ h1 {
     transition-duration: 0.01ms !important;
   }
 }
+
+.popular-btn {
+  margin-left: auto;
+  margin-right: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 0.35rem 0.7rem;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+
+.popular-btn.active {
+  border-color: var(--blue);
+  color: var(--blue);
+}

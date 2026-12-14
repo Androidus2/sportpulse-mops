@@ -41,8 +41,29 @@ describe('App', () => {
       .flush({ email: 'boss@example.com', timeZone: 'auto', admin: true });
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('header a[href="/admin/api-usage"]')?.textContent).toContain(
+    expect(fixture.nativeElement.querySelector('header a[href="/admin/content"]')?.textContent).toContain(
       'Admin',
     );
+  });
+
+  it('hides a sport an admin has turned off', async () => {
+    const fixture = TestBed.createComponent(App);
+    const http = TestBed.inject(HttpTestingController);
+    http.expectOne('/api/auth/me').flush({}, { status: 401, statusText: 'Unauthorized' });
+    http.expectOne('/api/settings').flush({
+      sports: [
+        { id: 'football', enabled: true },
+        { id: 'basketball', enabled: true },
+        { id: 'hockey', enabled: false },
+      ],
+      popularCompetitions: [],
+    });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const pills = [...fixture.nativeElement.querySelectorAll('.sport-btn')].map((node: Element) =>
+      node.textContent?.trim(),
+    );
+    expect(pills.some((text: string) => text.includes('Hochei'))).toBe(false);
+    expect(pills.length).toBe(2);
   });
 });
