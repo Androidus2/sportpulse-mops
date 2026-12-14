@@ -579,14 +579,10 @@ Verificările automate ale incrementului sunt în §12. Integrarea documentație
 
 ## 15. Daily Scrum și comunicarea echipei
 
-Echipa SportPulse a desfășurat sesiuni de Daily Scrum și a folosit grupul de WhatsApp pentru a comunica progresul, blocajele și pașii următori. Din conversațiile echipei sunt documentate următoarele discuții din 2 și 3 noiembrie 2026.
+Echipa SportPulse a desfășurat sesiuni de Daily Scrum pentru a urmări progresul, a discuta blocajele și a stabili următorii pași. La începutul sprintului, discuțiile s-au concentrat pe accesul la Jira, clarificarea tichetelor și pregătirea mediului de dezvoltare.
 
-| Data | Subiecte discutate și pași următori |
-| --- | --- |
-| 2 noiembrie 2026 | Echipa a verificat accesul la Jira, inclusiv drepturile de editare pentru SCRUM-3, SCRUM-6 și epic-ul părinte. Unele tichete solicitau acces suplimentar. Colegii au confirmat că pot edita tichetul de configurare inițială și au verificat accesul la epic din tichetul copil. S-a discutat și eliminarea tichetelor provizorii care nu erau necesare. |
-| 3 noiembrie 2026 | Echipa a clarificat că tehnologiile trecute inițial în tichete erau provizorii și a stabilit să actualizeze descrierile din Jira conform cerințelor și implementării. S-a raportat finalizarea configurării inițiale cu Spring Boot, Angular și MongoDB. Colegii au discutat configurarea locală a backend-ului pentru conectarea la MongoDB și API-Sports. |
-
-Sursă pentru discuții: conversațiile interne ale echipei pe WhatsApp din 2–3 noiembrie 2026. [Backlog SportPulse](https://mariaadinad.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog?epics=visible) · [Configurarea inițială (SCRUM-6)](https://mariaadinad.atlassian.net/browse/SCRUM-6) · [Configurarea mediului](../DEPENDENCIES.md)
+- **2 noiembrie 2026 – Acces la Jira.** Echipa a verificat accesul la SCRUM-3 și SCRUM-6. Colegii au confirmat că pot edita tichetul de configurare inițială și au verificat drepturile de editare pentru epic-ul părinte. Pentru tichetele care cereau acces suplimentar, echipa a discutat dacă mai erau necesare și a propus eliminarea celor provizorii.
+- **3 noiembrie 2026 – Configurarea aplicației.** Echipa a clarificat că tehnologiile trecute inițial în tichete erau provizorii și a convenit să actualizeze descrierile din Jira în funcție de cerințe și de implementare. Colegii au confirmat finalizarea configurării inițiale cu Spring Boot, Angular și MongoDB și au discutat ce trebuie configurat local în backend pentru conectarea la MongoDB și API-Sports.
 
 ## 16. Sprint Review și Sprint Retrospective
 
