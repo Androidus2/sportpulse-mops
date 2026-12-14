@@ -1,0 +1,59 @@
+<section class="favorites-page">
+  <h1>Favorite</h1>
+  <p class="muted">Echipele și competițiile salvate în contul dvs.</p>
+
+  @if (favorites.error(); as message) {
+    <p class="notice" role="alert">{{ message }}</p>
+  }
+
+  @if (favorites.loading() && favorites.favorites().length === 0) {
+    <p class="notice" role="status">Se încarcă favoritele…</p>
+  } @else if (favorites.favorites().length === 0) {
+    <p class="notice" role="status">
+      Nu aveți încă favorite. Apăsați ☆ lângă o echipă sau o competiție pentru a o salva.
+    </p>
+  } @else {
+    @for (
+      group of [
+        { title: 'Echipe', items: teams() },
+        { title: 'Competiții', items: competitions() },
+      ];
+      track group.title
+    ) {
+      @if (group.items.length > 0) {
+        <section class="favorites-group" [attr.aria-label]="group.title">
+          <h2>{{ group.title }}</h2>
+          <ul>
+            @for (item of group.items; track item.type + item.sport + item.id) {
+              <li>
+                <span class="item-logo" aria-hidden="true">
+                  @if (item.logo) {
+                    <img [src]="item.logo" alt="" loading="lazy" />
+                  } @else {
+                    {{ item.type === 'team' ? '⚑' : '✦' }}
+                  }
+                </span>
+                <span class="item-text">
+                  @if (item.type === 'team') {
+                    <a [routerLink]="['/teams', item.sport, item.id]">{{ item.name }}</a>
+                  } @else {
+                    <span>{{ item.name }}</span>
+                  }
+                  <small>{{ sportLabel(item.sport) }}</small>
+                </span>
+                <button
+                  type="button"
+                  class="remove-btn"
+                  [attr.aria-label]="'Elimină ' + item.name + ' din favorite'"
+                  (click)="remove(item)"
+                >
+                  Elimină
+                </button>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+  }
+</section>

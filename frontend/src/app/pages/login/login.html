@@ -37,6 +37,10 @@
         }}
       </p>
 
+      @if (forFavorites) {
+        <p class="info" role="status">Autentificați-vă pentru a salva favorite.</p>
+      }
+
       <form novalidate (submit)="submit($event)">
         <label for="auth-email">Email</label>
         <input

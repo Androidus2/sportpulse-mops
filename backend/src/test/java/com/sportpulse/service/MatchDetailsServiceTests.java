@@ -39,6 +39,8 @@ class MatchDetailsServiceTests {
 		when(client.get("football", "/fixtures", Map.of("id", 42L))).thenReturn(mapper.readTree(football()));
 		var data = service.getMatch("football", 42);
 		assertEquals("Home", data.match().homeTeam());
+		assertEquals(7L, data.match().homeTeamId());
+		assertEquals(9L, data.match().awayTeamId());
 		assertEquals(2, data.match().homeScore());
 		assertEquals(0, data.halftimeHome());
 		assertEquals(0, data.halftimeAway());
@@ -136,7 +138,7 @@ class MatchDetailsServiceTests {
 	}
 
 	private MatchDetailsResponse cachedData(String sport) {
-		var match = new FixturesResponse.Match(42, "Home", "Away", null, null, 0, 0, Instant.now(), "FT", 90, null);
+		var match = new FixturesResponse.Match(42, "Home", "Away", null, null, 0, 0, Instant.now(), "FT", 90, null, 1L, 2L);
 		return new MatchDetailsResponse(sport, match, "League", null, null, null, null, null, null, Instant.now().minusSeconds(7200), false);
 	}
 
@@ -144,7 +146,7 @@ class MatchDetailsServiceTests {
 		return """
 				{"response":[{"fixture":{"id":42,"timestamp":1794175200,"referee":"Referee","venue":{"name":"Arena"},"status":{"short":"FT","elapsed":90}},
 				 "league":{"name":"League","country":"Romania","round":"Round 1"},
-				 "teams":{"home":{"name":"Home","logo":"home.png"},"away":{"name":"Away","logo":"away.png"}},
+				 "teams":{"home":{"id":7,"name":"Home","logo":"home.png"},"away":{"id":9,"name":"Away","logo":"away.png"}},
 				 "goals":{"home":2,"away":1},"score":{"halftime":{"home":0,"away":0}}}]}
 				""";
 	}

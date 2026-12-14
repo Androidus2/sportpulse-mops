@@ -95,13 +95,18 @@ public class MatchDetailsService {
 				text(away.path("logo")), number(homeScore), number(awayScore),
 				timestamp.isIntegralNumber() ? Instant.ofEpochSecond(timestamp.longValue()) : null,
 				text(status.path("short")) == null ? "UNKNOWN" : text(status.path("short")),
-				number(status.path("elapsed")), clock);
+				number(status.path("elapsed")), clock, id(home), id(away));
 		var venue = fixture.path("venue");
 		String venueName = venue.isObject() ? text(venue.path("name")) : text(venue);
 		return new MatchDetailsResponse(sport, match, text(league.path("name")),
 				football ? text(league.path("country")) : text(data.path("country").path("name")),
 				football ? text(league.path("round")) : text(data.path("week")),
 				venueName, text(fixture.path("referee")), halftimeHome, halftimeAway, Instant.now(), false);
+	}
+
+	private Long id(JsonNode team) {
+		var value = team.path("id");
+		return value.isIntegralNumber() && value.longValue() > 0 ? value.longValue() : null;
 	}
 
 	private Integer firstHalf(JsonNode score) {

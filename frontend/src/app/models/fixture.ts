@@ -12,6 +12,8 @@ export interface Fixture {
   status: string;
   elapsed: number | null;
   clock?: string | null;
+  homeTeamId?: number | null;
+  awayTeamId?: number | null;
 }
 
 export interface FixtureCompetition {

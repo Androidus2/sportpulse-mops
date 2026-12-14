@@ -15,7 +15,9 @@ public record StandingsResponse(
 			String name,
 			String country,
 			String group,
-			List<StandingRow> rows
+			List<StandingRow> rows,
+			Integer leagueId,
+			Integer season
 	) {
 	}
 
@@ -32,7 +34,8 @@ public record StandingsResponse(
 			int goalDiff,
 			int points,
 			List<String> form,
-			String zone
+			String zone,
+			Integer teamId
 	) {
 	}
 }

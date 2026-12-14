@@ -9,6 +9,7 @@ public record FixturesResponse(List<Competition> competitions, Instant updatedAt
 	}
 
 	public record Match(long id, String homeTeam, String awayTeam, String homeLogo, String awayLogo,
-			Integer homeScore, Integer awayScore, Instant kickoff, String status, Integer elapsed, String clock) {
+			Integer homeScore, Integer awayScore, Instant kickoff, String status, Integer elapsed, String clock,
+			Long homeTeamId, Long awayTeamId) {
 	}
 }

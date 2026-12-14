@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 
+import { FavoriteStar } from '../../components/favorite-star/favorite-star';
 import { SPORTS } from '../../models/sport';
 import { HealthService } from '../../services/health.service';
 import { SportSelectionService } from '../../services/sport-selection.service';
@@ -17,6 +18,7 @@ interface StandingsState {
 
 @Component({
   selector: 'app-standings',
+  imports: [FavoriteStar],
   templateUrl: './standings.html',
   styleUrl: './standings.scss',
 })
