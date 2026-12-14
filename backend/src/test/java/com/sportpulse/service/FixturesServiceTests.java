@@ -34,6 +34,7 @@ class FixturesServiceTests {
 	private static final ZoneId ZONE = ZoneId.of("Europe/Bucharest");
 	private static final String KEY = "fixtures:football:2026-11-09:Europe/Bucharest";
 	private final CachedFixturesRepository repository = mock(CachedFixturesRepository.class);
+	private final ApiRequestUsageService usage = mock(ApiRequestUsageService.class);
 	private final ApiSportsConfig config = mock(ApiSportsConfig.class);
 	private MockRestServiceServer server;
 	private FixturesService service;
@@ -42,9 +43,31 @@ class FixturesServiceTests {
 	void setUp() {
 		RestTemplate restTemplate = new RestTemplate();
 		server = MockRestServiceServer.createServer(restTemplate);
-		service = new FixturesService(new ApiSportsClient(restTemplate, config, mock(ApiRequestUsageService.class)), repository);
+		service = new FixturesService(new ApiSportsClient(restTemplate, config, usage), repository);
 		when(config.getHost("football")).thenReturn("v3.football.api-sports.io");
 		when(config.getApiKey()).thenReturn("test-key");
+	}
+
+	@Test
+	void automaticRefreshReturnsCachedDataWhenBudgetIsExhausted() {
+		var saved = new FixturesResponse(List.of(), Instant.now().minusSeconds(7200), false);
+		when(repository.findById(KEY)).thenReturn(Optional.of(new CachedFixtures(KEY, saved, Instant.now().minusSeconds(1))));
+		when(usage.reserveAutomaticRequest("football", 75)).thenReturn(false);
+		var result = service.getFixtures("football", DATE, ZONE, true);
+		assertTrue(result.stale());
+		assertEquals(saved.updatedAt(), result.updatedAt());
+		verify(usage).reserveAutomaticRequest("football", 75);
+		verify(usage, never()).recordRequest(anyString());
+		server.verify();
+	}
+
+	@Test
+	void liveScoresExpireBeforeTheNextBrowserPoll() {
+		expectResponse(("{\"errors\":[],\"response\":[%s]}".formatted(match(42, 283, 1794250800, "0")))
+				.replace("\"NS\"", "\"1H\""));
+		var result = service.getFixtures("football", DATE, ZONE);
+		verify(repository).save(argThat(entry -> entry.expiresAt().equals(result.updatedAt().plusSeconds(45))));
+		server.verify();
 	}
 
 	@Test

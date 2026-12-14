@@ -11,6 +11,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.server.ResponseStatusException;
@@ -30,6 +31,8 @@ public class ApiSportsClient {
 	private final ApiSportsConfig config;
 	private final ApiRequestUsageService usage;
 	private final ObjectMapper objectMapper = new ObjectMapper();
+	@Value("${apisports.automatic-refresh-daily-limit:75}")
+	private long automaticRefreshLimit = 75;
 
 	public ApiSportsClient(RestTemplate restTemplate, ApiSportsConfig config, ApiRequestUsageService usage) {
 		this.restTemplate = restTemplate;
@@ -38,6 +41,14 @@ public class ApiSportsClient {
 	}
 
 	public JsonNode get(String sport, String path, Map<String, ?> parameters) throws Exception {
+		return get(sport, path, parameters, false);
+	}
+
+	public JsonNode getAutomatically(String sport, String path, Map<String, ?> parameters) throws Exception {
+		return get(sport, path, parameters, true);
+	}
+
+	private JsonNode get(String sport, String path, Map<String, ?> parameters, boolean automatic) throws Exception {
 		if (config.getApiKey() == null || config.getApiKey().isBlank()) {
 			throw new IllegalStateException("API-Sports key is missing");
 		}
@@ -47,7 +58,14 @@ public class ApiSportsClient {
 		headers.set("x-apisports-key", config.getApiKey());
 		headers.set("Accept", "application/json");
 		var uri = builder.build().encode().toUri();
-		usage.recordRequest(sport);
+		if (automatic) {
+			if (!usage.reserveAutomaticRequest(sport, automaticRefreshLimit)) {
+				throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+						"Actualizarea live este temporar limitată.");
+			}
+		} else {
+			usage.recordRequest(sport);
+		}
 		String raw;
 		try {
 			raw = restTemplate.exchange(uri, HttpMethod.GET, new HttpEntity<Void>(headers), String.class).getBody();

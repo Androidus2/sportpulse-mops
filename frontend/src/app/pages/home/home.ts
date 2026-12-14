@@ -1,14 +1,30 @@
+import { DOCUMENT } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { catchError, map, of, startWith, switchMap } from 'rxjs';
+import {
+  catchError,
+  EMPTY,
+  expand,
+  filter,
+  finalize,
+  fromEvent,
+  map,
+  of,
+  startWith,
+  switchMap,
+  take,
+  tap,
+  timer,
+} from 'rxjs';
 
 import { FavoriteStar } from '../../components/favorite-star/favorite-star';
 import { AuthService } from '../../services/auth.service';
 import { SiteSettingsService, settingsError } from '../../services/site-settings.service';
-import { SPORTS } from '../../models/sport';
+import { Sport, SPORTS } from '../../models/sport';
 import { FixturesResponse } from '../../models/fixture';
+import { changedLiveScores, nextLiveRefresh } from '../../models/live-schedule';
 import { isLiveMatch, MatchStatus, presentFixture } from '../../models/match-presentation';
 import {
   emptyMatchFilters,
@@ -28,7 +44,7 @@ interface ScheduleState {
 }
 
 interface ScheduleMatch {
-  id: string | number;
+  id: number;
   homeLogo?: string | null;
   awayLogo?: string | null;
   homeTeam: string;
@@ -63,6 +79,9 @@ export class Home {
   private filterSport = '';
   private readonly reload = signal(0);
   private readonly fixturesService = inject(FixturesService);
+  private readonly document = inject(DOCUMENT);
+  private highlightTimeout: ReturnType<typeof setTimeout> | undefined;
+  protected readonly changedScores = signal<ReadonlySet<number>>(new Set());
   private readonly sportSelection = inject(SportSelectionService);
   protected readonly timezone = inject(TimezoneService);
   private readonly today = this.timezone.today;
@@ -101,6 +120,23 @@ export class Home {
     toObservable(this.request).pipe(
       switchMap(({ sport, date, timezone }) =>
         this.fixturesService.getFixtures(date, timezone, sport).pipe(
+          expand((previous) => {
+            const delay = nextLiveRefresh(previous, sport, Date.now());
+            if (delay === null) return EMPTY;
+            return timer(delay).pipe(
+              switchMap(() =>
+                this.document.hidden
+                  ? fromEvent(this.document, 'visibilitychange').pipe(
+                      filter(() => !this.document.hidden),
+                      take(1),
+                    )
+                  : of(null),
+              ),
+              switchMap(() => this.fixturesService.getFixtures(date, timezone, sport, true)),
+              tap((data) => this.highlightScores(changedLiveScores(previous, data, sport))),
+              catchError(() => of({ ...previous, stale: true })),
+            );
+          }),
           map((data): ScheduleState => ({ loading: false, error: null, data })),
           startWith<ScheduleState>({ loading: true, error: null, data: null }),
           catchError((error: HttpErrorResponse) =>
@@ -113,11 +149,20 @@ export class Home {
               data: null,
             }),
           ),
+          finalize(() => this.highlightScores([])),
         ),
       ),
     ),
     { initialValue: { loading: true, error: null, data: null } as ScheduleState },
   );
+
+  private highlightScores(ids: number[]): void {
+    clearTimeout(this.highlightTimeout);
+    this.changedScores.set(new Set(ids));
+    if (ids.length > 0) {
+      this.highlightTimeout = setTimeout(() => this.changedScores.set(new Set()), 5_000);
+    }
+  }
   protected readonly allCompetitions = computed(() =>
     (this.schedule().data?.competitions ?? [])
       .filter((competition) => competition.matches.length > 0)

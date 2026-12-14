@@ -9,6 +9,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,6 +30,12 @@ import com.sportpulse.repository.CachedFixturesRepository;
 public class FixturesService {
 
 	private static final Logger log = LoggerFactory.getLogger(FixturesService.class);
+	private static final Map<String, Set<String>> LIVE = Map.of(
+			"football", Set.of("1H", "HT", "2H", "ET", "BT", "P", "LIVE"),
+			"basketball", Set.of("Q1", "Q2", "Q3", "Q4", "OT", "BT", "HT"),
+			"hockey", Set.of("P1", "P2", "P3", "OT", "PT", "BT"));
+	private final Object[] refreshLocks = java.util.stream.IntStream.range(0, 64)
+			.mapToObj(index -> new Object()).toArray();
 	private final ApiSportsClient client;
 	private final CachedFixturesRepository cacheRepository;
 	private final ObjectMapper objectMapper = new ObjectMapper();
@@ -39,20 +46,32 @@ public class FixturesService {
 	}
 
 	public FixturesResponse getFixtures(String sport, LocalDate date, ZoneId timezone) {
+		return getFixtures(sport, date, timezone, false);
+	}
+
+	public FixturesResponse getFixtures(String sport, LocalDate date, ZoneId timezone, boolean automatic) {
 		String cacheKey = "fixtures:" + sport + ":" + date + ":" + timezone.getId();
+		synchronized (refreshLocks[Math.floorMod(cacheKey.hashCode(), refreshLocks.length)]) {
+			return loadFixtures(cacheKey, sport, date, timezone, automatic);
+		}
+	}
+
+	private FixturesResponse loadFixtures(String cacheKey, String sport, LocalDate date, ZoneId timezone, boolean automatic) {
 		CachedFixtures cached = null;
 		try {
 			cached = cacheRepository.findById(cacheKey).orElse(null);
 		} catch (Exception e) {
 			log.warn("Fixture cache could not be read");
 		}
-		if (cached != null && cached.expiresAt().isAfter(Instant.now())) {
+		// Cap the lifetime of older cache entries created before live refresh was introduced.
+		if (cached != null && cached.expiresAt().isAfter(Instant.now())
+				&& expiresAt(cached.data(), sport).isAfter(Instant.now())) {
 			return cached.data();
 		}
 
 		FixturesResponse response;
 		try {
-			response = fetchFixtures(sport, date, timezone);
+			response = fetchFixtures(sport, date, timezone, automatic);
 		} catch (Exception e) {
 			log.warn("Fixture provider request failed ({})", e.getClass().getSimpleName());
 			if (cached != null) {
@@ -65,18 +84,38 @@ public class FixturesService {
 					"Programul meciurilor nu este disponibil momentan. Încercați din nou mai târziu.");
 		}
 		try {
-			cacheRepository.save(new CachedFixtures(cacheKey, response, Instant.now().plus(1, ChronoUnit.HOURS)));
+			cacheRepository.save(new CachedFixtures(cacheKey, response, expiresAt(response, sport)));
 		} catch (Exception e) {
 			log.warn("Fixture cache could not be saved");
 		}
 		return response;
 	}
 
-	private FixturesResponse fetchFixtures(String sport, LocalDate date, ZoneId timezone) throws Exception {
+	private Instant expiresAt(FixturesResponse data, String sport) {
+		Instant updated = data.updatedAt();
+		Instant expiry = updated.plus(1, ChronoUnit.HOURS);
+		for (var competition : data.competitions()) {
+			for (var match : competition.matches()) {
+				if (match.status() != null && LIVE.getOrDefault(sport, Set.of()).contains(match.status())) {
+					return updated.plusSeconds(45);
+				}
+				Instant kickoff = match.kickoff();
+				if (!"NS".equals(match.status()) || kickoff == null) continue;
+				if (!kickoff.isAfter(updated) && kickoff.isAfter(updated.minus(4, ChronoUnit.HOURS))) {
+					return updated.plusSeconds(45);
+				}
+				if (kickoff.isAfter(updated) && kickoff.isBefore(expiry)) expiry = kickoff;
+			}
+		}
+		return expiry;
+	}
+
+	private FixturesResponse fetchFixtures(String sport, LocalDate date, ZoneId timezone, boolean automatic) throws Exception {
 		Map<String, Object> parameters = new LinkedHashMap<>();
 		parameters.put("date", date);
 		parameters.put("timezone", timezone.getId());
-		var root = client.get(sport, sport.equals("football") ? "/fixtures" : "/games", parameters);
+		String path = sport.equals("football") ? "/fixtures" : "/games";
+		var root = automatic ? client.getAutomatically(sport, path, parameters) : client.get(sport, path, parameters);
 		if (!sport.equals("football")) {
 			return mapGames(objectMapper.treeToValue(root, ApiSportsGamesResponse.class), sport);
 		}
