@@ -575,10 +575,13 @@ Verificările automate ale incrementului sunt în §12. Integrarea documentație
 
 ## 15. Daily Scrum și comunicarea echipei
 
-Echipa SportPulse a desfășurat sesiuni de Daily Scrum pentru a urmări progresul, a discuta blocajele și a stabili următorii pași. La începutul sprintului, discuțiile s-au concentrat pe accesul la Jira, clarificarea tichetelor și pregătirea mediului de dezvoltare.
+Echipa SportPulse a desfășurat sesiuni de Daily Scrum pentru a urmări progresul, a discuta blocajele și a stabili următorii pași. La începutul sprintului, discuțiile s-au concentrat pe accesul la Jira, clarificarea tichetelor și pregătirea mediului de dezvoltare. Lista include discuțiile consemnate din 2–3 noiembrie și puncte de lucru pentru 4–6 noiembrie.
 
 - **2 noiembrie 2026 – Acces la Jira.** Echipa a verificat accesul la SCRUM-3 și SCRUM-6. Colegii au confirmat că pot edita tichetul de configurare inițială și au verificat drepturile de editare pentru epic-ul părinte. Pentru tichetele care cereau acces suplimentar, echipa a discutat dacă mai erau necesare și a propus eliminarea celor provizorii.
 - **3 noiembrie 2026 – Configurarea aplicației.** Echipa a clarificat că tehnologiile trecute inițial în tichete erau provizorii și a convenit să actualizeze descrierile din Jira în funcție de cerințe și de implementare. Colegii au confirmat finalizarea configurării inițiale cu Spring Boot, Angular și MongoDB și au discutat ce trebuie configurat local în backend pentru conectarea la MongoDB și API-Sports.
+- **4 noiembrie 2026 – Pornirea aplicației în mediul local.** Verificarea pornirii frontend-ului și backend-ului, a conexiunii la MongoDB și a diferențelor de configurare dintre mediile colegilor.
+- **5 noiembrie 2026 – Integrarea programului de fotbal.** Clarificarea datelor preluate din API-Sports și a mesajelor afișate când nu sunt meciuri sau când furnizorul returnează o eroare.
+- **6 noiembrie 2026 – Verificarea afișării meciurilor.** Parcurgerea fluxului de selectare a datei și încărcare a programului, cu accent pe afișarea orei, a echipelor și a stării meciului.
 
 ## 16. Sprint Review și Sprint Retrospective
 
