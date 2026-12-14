@@ -6,6 +6,7 @@ import { catchError, map, of, startWith, switchMap } from 'rxjs';
 
 import { MatchLineups } from '../../components/match-lineups/match-lineups';
 import { MatchDetailsResponse } from '../../models/fixture';
+import { matchCalendar } from '../../models/match-calendar';
 import { matchStatusLabel, presentFixture } from '../../models/match-presentation';
 import { Sport, SPORTS } from '../../models/sport';
 import { FixturesService } from '../../services/fixtures.service';
@@ -97,6 +98,22 @@ export class MatchDetails {
 
   protected retry(): void {
     this.reload.update((attempt) => attempt + 1);
+  }
+
+  protected downloadCalendar(data: MatchDetailsResponse): void {
+    const contents = matchCalendar(data);
+    if (!contents) return;
+    const url = URL.createObjectURL(new Blob([contents], { type: 'text/calendar;charset=utf-8' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `sportpulse-${data.sport}-${data.match.id}.ics`;
+    link.click();
+    // Let the browser start reading the download before releasing the Blob.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  protected canExportCalendar(data: MatchDetailsResponse): boolean {
+    return data.match.status === 'NS' && Date.parse(data.match.kickoff ?? '') > Date.now();
   }
 
   protected hideBrokenImage(event: Event): void {
