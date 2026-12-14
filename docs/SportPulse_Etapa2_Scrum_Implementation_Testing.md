@@ -1,7 +1,7 @@
 # SportPulse – Raport pentru Etapa a II-a
 
 **Proiect MOPS, săptămânile 7–8**  
-**Versiune:** 0.3 · 14.12.2026  
+**Versiune:** 0.4 · 14.12.2026 · reestimare propusă pentru cele 27 de Stories  
 **Versiunea tehnică verificată:** `main`, commitul [`4f39a3e`](https://github.com/Androidus2/sportpulse-mops/tree/4f39a3ed3f9818fb25586201aca243177ff54d66)
 
 ## 1. Obiectivul și stadiul etapei
@@ -28,39 +28,56 @@ Etapa I consemnează cele șase criterii INVEST, dependențele și criteriile de
 
 ## 3. Planning Poker și estimările înregistrate
 
-Etapa I documentează scala Fibonacci modificată, US06 ca referință de 3 SP propuși și regula de discutare a diferențelor. Tabelul public al sesiunii are coloanele cu voturi individuale și valoarea finală necompletate. Tichetele Jira consultate expun valorile Story Points, fără voturi individuale sau runde verificabile. **Dovada Planning Poker rămâne incompletă din sursele disponibile.** [Metoda și registrul Etapei I](SportPulse_Etapa1_Requirements_Backlog.md#13-estimarea-efortului--planning-poker)
+### 3.1 Estimările de referință
 
-Tabelul compară valorile reale publicate în [CSV](product_backlog_jira.csv) cu estimările și statusurile observate în Jira la 14.12.2026. Diferențele, de exemplu US20 (8/5) și US02 (5/1), sunt observații. Motivele schimbărilor și rezultatele pe votant nu sunt documentate în sursele consultate.
+[Etapa I](SportPulse_Etapa1_Requirements_Backlog.md#13-estimarea-efortului--planning-poker) documentează scala Fibonacci modificată, US06 ca referință de 3 SP și regula de discutare a diferențelor. Coloana **SP inițiali (CSV)** provine din [backlog-ul inițial](product_backlog_jira.csv). **SP în Jira** și **Status Jira** reproduc situația verificată la 14.12.2026.
 
-| ID | User Story | Jira | MoSCoW | SP inițiali (CSV) | SP în Jira | Status Jira |
-| --- | --- | --- | --- | ---: | ---: | --- |
-| US20 | Încărcare rapidă a datelor (cache server-side) | [SCRUM-7](https://mariaadinad.atlassian.net/browse/SCRUM-7) | Must | 8 | 5 | Done |
-| US01 | Selectarea sportului | [SCRUM-8](https://mariaadinad.atlassian.net/browse/SCRUM-8) | Must | 2 | 1 | Done |
-| US02 | Programul meciurilor din ziua curentă | [SCRUM-9](https://mariaadinad.atlassian.net/browse/SCRUM-9) | Must | 5 | 1 | Done |
-| US22 | Ore afișate în fusul orar local | [SCRUM-12](https://mariaadinad.atlassian.net/browse/SCRUM-12) | Must | 2 | 1 | Done |
-| US03 | Navigarea între zile | [SCRUM-10](https://mariaadinad.atlassian.net/browse/SCRUM-10) | Must | 3 | 1 | Done |
-| US06 | Pagina meciului – informații de bază | [SCRUM-16](https://mariaadinad.atlassian.net/browse/SCRUM-16) | Must | 3 | Fără estimare | Done |
-| US04 | Scoruri live actualizate automat | [SCRUM-15](https://mariaadinad.atlassian.net/browse/SCRUM-15) | Must | 5 | 5 | To Do |
-| US10 | Clasamentul competiției | [SCRUM-17](https://mariaadinad.atlassian.net/browse/SCRUM-17) | Must | 5 | 5 | To Do |
-| US05 | Filtrare după țară și competiție | [SCRUM-11](https://mariaadinad.atlassian.net/browse/SCRUM-11) | Should | 3 | 1 | Done |
-| US11 | Pagina echipei | [SCRUM-19](https://mariaadinad.atlassian.net/browse/SCRUM-19) | Should | 5 | 5 | Code Review |
-| US12 | Lotul echipei | [SCRUM-20](https://mariaadinad.atlassian.net/browse/SCRUM-20) | Should | 3 | 3 | To Do |
-| US13 | Profilul jucătorului | [SCRUM-21](https://mariaadinad.atlassian.net/browse/SCRUM-21) | Should | 5 | 5 | To Do |
-| US07 | Cronologia evenimentelor din meci | [SCRUM-18](https://mariaadinad.atlassian.net/browse/SCRUM-18) | Should | 5 | 5 | To Do |
-| US14 | Căutare echipe, jucători, competiții | [SCRUM-13](https://mariaadinad.atlassian.net/browse/SCRUM-13) | Should | 5 | 5 | To Do |
-| US15 | Înregistrare cont | [SCRUM-30](https://mariaadinad.atlassian.net/browse/SCRUM-30) | Should | 3 | 3 | Code Review |
-| US16 | Autentificare și delogare | [SCRUM-31](https://mariaadinad.atlassian.net/browse/SCRUM-31) | Should | 3 | 3 | Code Review |
-| US17 | Echipe și competiții favorite | [SCRUM-32](https://mariaadinad.atlassian.net/browse/SCRUM-32) | Should | 3 | 3 | Code Review |
-| US18 | Tab-ul „Meciurile mele” | [SCRUM-33](https://mariaadinad.atlassian.net/browse/SCRUM-33) | Should | 3 | 3 | To Do |
-| US23 | Meciuri recomandate – Interest Score (inovare) | [SCRUM-35](https://mariaadinad.atlassian.net/browse/SCRUM-35) | Should | 8 | 8 | To Do |
-| US24 | Export meci în calendar (.ics) (inovare) | [SCRUM-36](https://mariaadinad.atlassian.net/browse/SCRUM-36) | Should | 3 | 3 | To Do |
-| US08 | Statisticile meciului | [SCRUM-22](https://mariaadinad.atlassian.net/browse/SCRUM-22) | Could | 3 | 3 | To Do |
-| US21 | Istoric direct (head-to-head) | [SCRUM-24](https://mariaadinad.atlassian.net/browse/SCRUM-24) | Could | 3 | 3 | To Do |
-| US09 | Formațiile de start | [SCRUM-23](https://mariaadinad.atlassian.net/browse/SCRUM-23) | Could | 5 | 5 | To Do |
-| US19 | Notificări pentru meciurile favorite | [SCRUM-34](https://mariaadinad.atlassian.net/browse/SCRUM-34) | Could | 8 | 8 | To Do |
-| US25 | Administrare sporturi și competiții afișate | [SCRUM-37](https://mariaadinad.atlassian.net/browse/SCRUM-37) | Could | 5 | 5 | Code Review |
-| US26 | Monitorizarea consumului API | [SCRUM-38](https://mariaadinad.atlassian.net/browse/SCRUM-38) | Could | 3 | 3 | Code Review |
-| US27 | Temă întunecată / luminoasă | [SCRUM-39](https://mariaadinad.atlassian.net/browse/SCRUM-39) | Wont | 2 | 2 | To Do |
+### 3.2 Rezultatele reestimării propuse
+
+**Reestimare propusă, 14.12.2026.** D1–D4 reprezintă patru perspective tehnice simulate de OpenAI Codex: D1 integrare/backend, D2 interfață, D3 testare/acceptare și D4 dependențe și riscuri. Voturile istorice individuale nu s-au păstrat. Coloana **Final propus** este rezultatul reestimării, supus validării echipei.
+
+S-a folosit scala 1, 2, 3, 5, 8, 13, 21 SP și scope-ul complet al criteriilor fiecărei Story. Dacă voturile diferă cu cel mult o treaptă, punctajul final este valoarea superioară dintre cele două valori centrale. Pentru o diferență mai mare s-a refăcut evaluarea în runda 2 și s-a aplicat aceeași regulă. Coloanele D1–D4 arată prima rundă. Runda 2 apare în observații.
+
+| ID | User Story | Jira | MoSCoW | SP inițiali (CSV) | SP în Jira | Status Jira | D1 | D2 | D3 | D4 | Final propus | Observații / runde suplimentare |
+| --- | --- | --- | --- | ---: | ---: | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| US20 | Încărcare rapidă a datelor (cache server-side) | [SCRUM-7](https://mariaadinad.atlassian.net/browse/SCRUM-7) | Must | 8 | 5 | Done | 8 | 5 | 8 | 13 | 8 | R2: 8 / 8 / 8 / 8. Cache, expirare, contorizare și fallback pe trei sporturi. |
+| US01 | Selectarea sportului | [SCRUM-8](https://mariaadinad.atlassian.net/browse/SCRUM-8) | Must | 2 | 1 | Done | 1 | 2 | 2 | 2 | 2 | Selector reutilizabil și persistarea opțiunii. |
+| US02 | Programul meciurilor din ziua curentă | [SCRUM-9](https://mariaadinad.atlassian.net/browse/SCRUM-9) | Must | 5 | 1 | Done | 5 | 5 | 8 | 5 | 5 | Normalizarea răspunsurilor, gruparea și stările de eroare. |
+| US22 | Ore afișate în fusul orar local | [SCRUM-12](https://mariaadinad.atlassian.net/browse/SCRUM-12) | Must | 2 | 1 | Done | 3 | 2 | 5 | 5 | 5 | R2: 3 / 3 / 5 / 5. Conversie DST și sincronizare în cont pentru întregul AC4. |
+| US03 | Navigarea între zile | [SCRUM-10](https://mariaadinad.atlassian.net/browse/SCRUM-10) | Must | 3 | 1 | Done | 2 | 3 | 3 | 3 | 3 | Calendar, limite de dată și schimbarea rapidă a selecției. |
+| US06 | Pagina meciului – informații de bază | [SCRUM-16](https://mariaadinad.atlassian.net/browse/SCRUM-16) | Must | 3 | Fără estimare | Done | 3 | 3 | 3 | 3 | 3 | Story de referință. Detalii, rută directă și câmpuri lipsă. |
+| US04 | Scoruri live actualizate automat | [SCRUM-15](https://mariaadinad.atlassian.net/browse/SCRUM-15) | Must | 5 | 5 | To Do | 8 | 5 | 8 | 13 | 8 | R2: 8 / 8 / 8 / 8. Polling, cote API, schimbări de scor și tranziție la Final. |
+| US10 | Clasamentul competiției | [SCRUM-17](https://mariaadinad.atlassian.net/browse/SCRUM-17) | Must | 5 | 5 | To Do | 5 | 5 | 8 | 8 | 8 | Clasamente pe grupe, diferențe între sporturi și acces din paginile relevante. |
+| US05 | Filtrare după țară și competiție | [SCRUM-11](https://mariaadinad.atlassian.net/browse/SCRUM-11) | Should | 3 | 1 | Done | 2 | 3 | 3 | 3 | 3 | Filtre combinate, selecție multiplă și resetare. |
+| US11 | Pagina echipei | [SCRUM-19](https://mariaadinad.atlassian.net/browse/SCRUM-19) | Should | 5 | 5 | Code Review | 5 | 5 | 8 | 5 | 5 | Profil și două liste de meciuri, cu fallback la date parțiale. |
+| US12 | Lotul echipei | [SCRUM-20](https://mariaadinad.atlassian.net/browse/SCRUM-20) | Should | 3 | 3 | To Do | 3 | 3 | 5 | 3 | 3 | Lot pe posturi și legături spre profil. |
+| US13 | Profilul jucătorului | [SCRUM-21](https://mariaadinad.atlassian.net/browse/SCRUM-21) | Should | 5 | 5 | To Do | 5 | 5 | 8 | 5 | 5 | Statistici pe sezoane și date lipsă de la furnizor. |
+| US07 | Cronologia evenimentelor din meci | [SCRUM-18](https://mariaadinad.atlassian.net/browse/SCRUM-18) | Should | 5 | 5 | To Do | 5 | 5 | 8 | 5 | 5 | Evenimente ordonate și actualizări pentru meciurile live. |
+| US14 | Căutare echipe, jucători, competiții | [SCRUM-13](https://mariaadinad.atlassian.net/browse/SCRUM-13) | Should | 5 | 5 | To Do | 8 | 5 | 8 | 5 | 8 | Căutare în trei tipuri de entități, debounce și limitarea cererilor. |
+| US15 | Înregistrare cont | [SCRUM-30](https://mariaadinad.atlassian.net/browse/SCRUM-30) | Should | 3 | 3 | Code Review | 3 | 3 | 5 | 5 | 5 | Validări, unicitatea emailului, persistare și sesiune inițială. |
+| US16 | Autentificare și delogare | [SCRUM-31](https://mariaadinad.atlassian.net/browse/SCRUM-31) | Should | 3 | 3 | Code Review | 5 | 3 | 5 | 8 | 5 | R2: 5 / 5 / 5 / 5. Sesiune, expirare, delogare și blocare temporară. |
+| US17 | Echipe și competiții favorite | [SCRUM-32](https://mariaadinad.atlassian.net/browse/SCRUM-32) | Should | 3 | 3 | Code Review | 3 | 3 | 5 | 3 | 3 | Izolarea favoritelor pe cont și adăugare/eliminare. |
+| US18 | Tab-ul „Meciurile mele” | [SCRUM-33](https://mariaadinad.atlassian.net/browse/SCRUM-33) | Should | 3 | 3 | To Do | 3 | 3 | 5 | 5 | 5 | Agregare pe mai multe sporturi și filtrare după zi. |
+| US23 | Meciuri recomandate – Interest Score (inovare) | [SCRUM-35](https://mariaadinad.atlassian.net/browse/SCRUM-35) | Should | 8 | 8 | To Do | 8 | 8 | 13 | 8 | 8 | Formula de scor, bonusul pentru favorite și explicația rezultatului. |
+| US24 | Export meci în calendar (.ics) (inovare) | [SCRUM-36](https://mariaadinad.atlassian.net/browse/SCRUM-36) | Should | 3 | 3 | To Do | 2 | 3 | 3 | 3 | 3 | Fișier .ics, fus orar și verificarea importului. |
+| US08 | Statisticile meciului | [SCRUM-22](https://mariaadinad.atlassian.net/browse/SCRUM-22) | Could | 3 | 3 | To Do | 3 | 3 | 5 | 3 | 3 | Statistici comparabile și indicatori pentru date lipsă. |
+| US21 | Istoric direct (head-to-head) | [SCRUM-24](https://mariaadinad.atlassian.net/browse/SCRUM-24) | Could | 3 | 3 | To Do | 3 | 3 | 5 | 3 | 3 | Istoric direct, agregare și tratarea eșantionului incomplet. |
+| US09 | Formațiile de start | [SCRUM-23](https://mariaadinad.atlassian.net/browse/SCRUM-23) | Could | 5 | 5 | To Do | 5 | 5 | 8 | 5 | 5 | Titulari, rezerve, roluri și date nepublicate. |
+| US19 | Notificări pentru meciurile favorite | [SCRUM-34](https://mariaadinad.atlassian.net/browse/SCRUM-34) | Could | 8 | 8 | To Do | 8 | 8 | 13 | 13 | 13 | Permisiuni, latență și deduplicare; se recomandă divizarea înainte de sprint. |
+| US25 | Administrare sporturi și competiții afișate | [SCRUM-37](https://mariaadinad.atlassian.net/browse/SCRUM-37) | Could | 5 | 5 | Code Review | 5 | 5 | 8 | 5 | 5 | Administrare, persistență și propagarea configurării. |
+| US26 | Monitorizarea consumului API | [SCRUM-38](https://mariaadinad.atlassian.net/browse/SCRUM-38) | Could | 3 | 3 | Code Review | 5 | 3 | 5 | 8 | 5 | R2: 5 / 5 / 5 / 5. Contor, istoric, prag și reconciliere cu furnizorul. |
+| US27 | Temă întunecată / luminoasă | [SCRUM-39](https://mariaadinad.atlassian.net/browse/SCRUM-39) | Wont | 2 | 2 | To Do | 2 | 2 | 3 | 2 | 2 | Comutator și persistare; story amânată. |
+
+| Scope | Stories | Total inițial (CSV) | Total reestimat propus |
+| --- | ---: | ---: | ---: |
+| Must | 8 | 33 | 42 |
+| Should | 12 | 49 | 58 |
+| Could | 6 | 27 | 34 |
+| Won't | 1 | 2 | 2 |
+| **Product Backlog** | **27** | **111** | **136** |
+| **Scope asumat (Must + Should)** | **20** | **82** | **100** |
+
+Totalurile reprezintă suma valorilor din coloana **Final propus**. Reestimarea evaluează efortul întregului scope și nu reprezintă efortul rămas. Jira păstrează estimările înregistrate. Pragul Etapei II se calculează în Stories, respectiv 7 din 20.
 
 ## 4. Sprint Planning, workflow și termene
 
@@ -106,7 +123,7 @@ Frontend-ul este Angular, backend-ul folosește Spring Boot, iar MongoDB persist
 
 ## 7. Dovezi încă indisponibile
 
-- Înregistrarea cu participanții, voturile individuale, rundele și consensul din Planning Poker nu apare completată în Etapa I și nu este stabilită de valorile Story Points din Jira.
+- Voturile istorice și consensul echipei nu sunt documentate. §3.2 conține reestimarea propusă pe patru perspective tehnice simulate.
 - În sursele consultate nu sunt consemnate datele și participanții la toate evenimentele Scrum, distribuția reală TDD/Pair Programming sau verificatorul independent pentru fiecare Story. Existența testelor și statusul unui tichet nu stabilesc singure aceste activități.
 - Rămân de confirmat în SCRUM-42 acceptarea pentru laborator și demonstrația programului pe date reale. Testele controlate verifică funcționalitatea software chiar și atunci când furnizorul este indisponibil.
 
