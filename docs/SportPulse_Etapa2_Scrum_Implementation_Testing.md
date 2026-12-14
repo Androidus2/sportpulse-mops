@@ -579,7 +579,14 @@ Verificările automate ale incrementului sunt în §12. Integrarea documentație
 
 ## 15. Daily Scrum și comunicarea echipei
 
-Enunțul MOPS cere Daily Scrum în fiecare zi de proiect și dovezi din canalul de comunicare. Jira și GitHub permit urmărirea schimbărilor, dependențelor, commiturilor și impedimentelor documentate, cum ar fi suspendarea contului API-Sports. Din sursele consultate nu pot fi stabilite datele întâlnirilor, participanții sau desfășurarea discuțiilor din Slack. [Backlog](https://mariaadinad.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog?epics=visible) · [Impediment API](Team_Page.md)
+Echipa SportPulse a desfășurat sesiuni de Daily Scrum și a folosit grupul de WhatsApp pentru a comunica progresul, blocajele și pașii următori. Din conversațiile echipei sunt documentate următoarele discuții din 2 și 3 noiembrie 2026.
+
+| Data | Subiecte discutate și pași următori |
+| --- | --- |
+| 2 noiembrie 2026 | Echipa a verificat accesul la Jira, inclusiv drepturile de editare pentru SCRUM-3, SCRUM-6 și epic-ul părinte. Unele tichete solicitau acces suplimentar. Colegii au confirmat că pot edita tichetul de configurare inițială și au verificat accesul la epic din tichetul copil. S-a discutat și eliminarea tichetelor provizorii care nu erau necesare. |
+| 3 noiembrie 2026 | Echipa a clarificat că tehnologiile trecute inițial în tichete erau provizorii și a stabilit să actualizeze descrierile din Jira conform cerințelor și implementării. S-a raportat finalizarea configurării inițiale cu Spring Boot, Angular și MongoDB. Colegii au discutat configurarea locală a backend-ului pentru conectarea la MongoDB și API-Sports. |
+
+Sursă pentru discuții: conversațiile interne ale echipei pe WhatsApp din 2–3 noiembrie 2026. [Backlog SportPulse](https://mariaadinad.atlassian.net/jira/software/projects/SCRUM/boards/1/backlog?epics=visible) · [Configurarea inițială (SCRUM-6)](https://mariaadinad.atlassian.net/browse/SCRUM-6) · [Configurarea mediului](../DEPENDENCIES.md)
 
 ## 16. Sprint Review și Sprint Retrospective
 
