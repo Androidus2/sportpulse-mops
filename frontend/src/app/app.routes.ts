@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 
-import { authGuard } from './guards/auth.guard';
+import { adminGuard, authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -34,6 +34,12 @@ export const routes: Routes = [
     title: 'Favorite | SportPulse',
     canActivate: [authGuard],
     loadComponent: () => import('./pages/favorites/favorites').then((m) => m.Favorites),
+  },
+  {
+    path: 'admin/api-usage',
+    title: 'Consum API | SportPulse',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./pages/api-usage/api-usage').then((m) => m.ApiUsage),
   },
   {
     path: 'login',

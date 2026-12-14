@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 
 import { AuthService } from '../services/auth.service';
-import { authGuard } from './auth.guard';
+import { adminGuard, authGuard } from './auth.guard';
 
 @Component({ template: '' })
 class Blank {}
@@ -23,6 +23,7 @@ describe('authGuard', () => {
         provideHttpClientTesting(),
         provideRouter([
           { path: 'favorites', component: Blank, canActivate: [authGuard] },
+          { path: 'admin/api-usage', component: Blank, canActivate: [adminGuard] },
           { path: 'login', component: Blank },
           { path: '', component: Blank },
         ]),
@@ -53,5 +54,27 @@ describe('authGuard', () => {
     await router.navigateByUrl('/favorites');
     expect(router.url).toBe('/login?returnUrl=%2Ffavorites');
     http.verify();
+  });
+
+  it('lets only admins open the admin page', async () => {
+    let navigation = router.navigateByUrl('/admin/api-usage');
+    await settle();
+    http.expectOne('/api/auth/me').flush({ email: 'ana@example.com', admin: false });
+    await navigation;
+    expect(router.url).toBe('/');
+
+    TestBed.inject(AuthService).login('boss@example.com', 'parola123').subscribe();
+    http.expectOne('/api/auth/login').flush({ email: 'boss@example.com', admin: true });
+    navigation = router.navigateByUrl('/admin/api-usage');
+    await navigation;
+    expect(router.url).toBe('/admin/api-usage');
+  });
+
+  it('sends a visitor to login before the admin page', async () => {
+    const navigation = router.navigateByUrl('/admin/api-usage');
+    await settle();
+    http.expectOne('/api/auth/me').flush({}, { status: 401, statusText: 'Unauthorized' });
+    await navigation;
+    expect(router.url).toBe('/login?returnUrl=%2Fadmin%2Fapi-usage');
   });
 });

@@ -13,12 +13,15 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.sportpulse.config.AdminAccess;
 import com.sportpulse.model.UserAccount;
 import com.sportpulse.service.AuthService;
 import com.sportpulse.service.AuthService.AuthResult;
@@ -26,6 +29,8 @@ import com.sportpulse.service.AuthService.AuthResult;
 import jakarta.servlet.http.Cookie;
 
 @WebMvcTest(AuthController.class)
+@Import(AdminAccess.class)
+@TestPropertySource(properties = "auth.admin-emails=boss@example.com")
 class AuthControllerTests {
 
 	private static final String BODY = "{\"email\":\"ana@example.com\",\"password\":\"parola123\"}";
@@ -95,5 +100,16 @@ class AuthControllerTests {
 		mvc.perform(put("/api/auth/me/timezone").cookie(new Cookie("sportpulse_session", "token-1"))
 				.contentType(MediaType.APPLICATION_JSON).content("{\"timeZone\":\"UTC\"}"))
 				.andExpect(status().isOk()).andExpect(jsonPath("$.timeZone").value("UTC"));
+	}
+
+	@Test
+	void meSaysWhetherTheAccountIsAnAdmin() throws Exception {
+		when(auth.currentUser("token-1")).thenReturn(Optional.of(USER));
+		mvc.perform(get("/api/auth/me").cookie(new Cookie("sportpulse_session", "token-1")))
+				.andExpect(jsonPath("$.admin").value(false));
+		var boss = new UserAccount("u2", "boss@example.com", "$2a$", Instant.EPOCH, 0, null, null);
+		when(auth.currentUser("token-2")).thenReturn(Optional.of(boss));
+		mvc.perform(get("/api/auth/me").cookie(new Cookie("sportpulse_session", "token-2")))
+				.andExpect(jsonPath("$.admin").value(true));
 	}
 }

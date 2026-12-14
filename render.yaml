@@ -19,3 +19,5 @@ services:
         generateValue: true
       - key: AUTH_COOKIE_SECURE
         value: "true"
+      - key: ADMIN_EMAILS
+        sync: false

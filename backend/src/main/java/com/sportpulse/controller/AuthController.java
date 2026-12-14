@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.sportpulse.config.AdminAccess;
 import com.sportpulse.dto.auth.AuthRequest;
 import com.sportpulse.dto.auth.AuthUserResponse;
 import com.sportpulse.dto.auth.TimeZoneRequest;
@@ -31,10 +32,13 @@ public class AuthController {
 	public static final String SESSION_COOKIE = "sportpulse_session";
 
 	private final AuthService auth;
+	private final AdminAccess admins;
 	private final boolean secureCookie;
 
-	public AuthController(AuthService auth, @Value("${auth.cookie-secure:false}") boolean secureCookie) {
+	public AuthController(AuthService auth, AdminAccess admins,
+			@Value("${auth.cookie-secure:false}") boolean secureCookie) {
 		this.auth = auth;
+		this.admins = admins;
 		this.secureCookie = secureCookie;
 	}
 
@@ -56,13 +60,15 @@ public class AuthController {
 
 	@GetMapping("/me")
 	public AuthUserResponse me(@CookieValue(name = SESSION_COOKIE, required = false) String token) {
-		return AuthUserResponse.of(currentUser(token));
+		var user = currentUser(token);
+		return AuthUserResponse.of(user, admins.isAdmin(user));
 	}
 
 	@PutMapping("/me/timezone")
 	public AuthUserResponse updateTimeZone(@CookieValue(name = SESSION_COOKIE, required = false) String token,
 			@RequestBody TimeZoneRequest request) {
-		return AuthUserResponse.of(auth.updateTimeZone(currentUser(token), request.timeZone()));
+		var user = auth.updateTimeZone(currentUser(token), request.timeZone());
+		return AuthUserResponse.of(user, admins.isAdmin(user));
 	}
 
 	@ExceptionHandler(ResponseStatusException.class)
@@ -78,7 +84,7 @@ public class AuthController {
 	private ResponseEntity<AuthUserResponse> withSession(HttpStatus status, AuthResult result) {
 		return ResponseEntity.status(status)
 				.header(HttpHeaders.SET_COOKIE, cookie(result.token(), JwtService.SESSION_LENGTH.toSeconds()).toString())
-				.body(AuthUserResponse.of(result.user()));
+				.body(AuthUserResponse.of(result.user(), admins.isAdmin(result.user())));
 	}
 
 	private ResponseCookie cookie(String value, long maxAgeSeconds) {

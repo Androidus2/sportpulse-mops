@@ -14,3 +14,17 @@ export const authGuard: CanActivateFn = (_route, state) => {
       ),
     );
 };
+
+export const adminGuard: CanActivateFn = (_route, state) => {
+  const router = inject(Router);
+  return inject(AuthService)
+    .ensureLoaded()
+    .pipe(
+      map((user) => {
+        if (!user) {
+          return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+        }
+        return user.admin ? true : router.createUrlTree(['/']);
+      }),
+    );
+};
