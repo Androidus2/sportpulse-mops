@@ -53,6 +53,6 @@ public class FixturesController {
 
 	@ExceptionHandler(ResponseStatusException.class)
 	public ProblemDetail handleUnavailableFixtures(ResponseStatusException exception) {
-		return ProblemDetail.forStatusAndDetail(exception.getStatusCode(), exception.getReason());
+		return exception.getBody();
 	}
 }

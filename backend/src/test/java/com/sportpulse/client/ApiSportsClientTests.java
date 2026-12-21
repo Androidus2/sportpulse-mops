@@ -33,7 +33,7 @@ class ApiSportsClientTests {
 		var rest = new RestTemplate();
 		server = MockRestServiceServer.createServer(rest);
 		client = new ApiSportsClient(rest, config, usage);
-		when(config.getApiKey()).thenReturn("test-key");
+		when(config.getApiKey(anyString())).thenReturn("test-key");
 		for (String sport : new String[] { "football", "basketball", "hockey" }) {
 			when(config.getHost(sport)).thenReturn(sport + ".example.test");
 		}
@@ -87,9 +87,33 @@ class ApiSportsClientTests {
 
 	@Test
 	void missingCredentialsDoNotCountAsAnOutgoingRequest() {
-		when(config.getApiKey()).thenReturn("");
-		assertThrows(IllegalStateException.class, () -> client.get("football", "/fixtures", Map.of()));
+		when(config.getApiKey(anyString())).thenReturn("");
+		var error = assertThrows(ResponseStatusException.class, () -> client.get("football", "/fixtures", Map.of()));
+		assertEquals(HttpStatus.SERVICE_UNAVAILABLE, error.getStatusCode());
 		verifyNoInteractions(usage);
 		server.verify();
 	}
+	@Test
+	void keepsTheCalendarRangeFromTheProvider() {
+		server.expect(anything()).andRespond(withSuccess("""
+				{"errors":{"plan":"Free plans do not have access to this date, try from 2026-12-20 to 2026-12-22."},"response":[]}
+				""", MediaType.APPLICATION_JSON));
+		var error = assertThrows(ResponseStatusException.class, () -> client.get("hockey", "/games", Map.of()));
+		assertEquals("2026-12-20", error.getBody().getProperties().get("availableFrom"));
+		assertEquals("2026-12-22", error.getBody().getProperties().get("availableTo"));
+	}
+
+	@Test
+	void usesTheSameSportCredentialsForGamesAndStatus() throws Exception {
+		when(config.getApiKey("basketball")).thenReturn("basketball-test-key");
+		for (String path : new String[] {"/games", "/status"}) {
+			server.expect(requestTo("https://basketball.example.test" + path))
+					.andExpect(header("x-apisports-key", "basketball-test-key"))
+					.andRespond(withSuccess("{\"errors\":[],\"response\":[]}", MediaType.APPLICATION_JSON));
+		}
+		client.get("basketball", "/games", Map.of());
+		client.status("basketball");
+		server.verify();
+	}
+
 }
