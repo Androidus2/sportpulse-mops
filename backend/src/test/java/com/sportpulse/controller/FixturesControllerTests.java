@@ -43,11 +43,15 @@ class FixturesControllerTests {
 
 	@Test
 	void returnsAnActionableProviderError() throws Exception {
-		when(service.getFixtures("football", LocalDate.of(2026, 11, 9), ZoneId.of("UTC")))
-				.thenThrow(new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Planul API-Sports nu permite accesul la data selectată."));
+		var error = new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Planul API-Sports nu permite accesul la data selectată.");
+		error.getBody().setProperty("availableFrom", "2026-11-10");
+		error.getBody().setProperty("availableTo", "2026-11-11");
+		when(service.getFixtures("football", LocalDate.of(2026, 11, 9), ZoneId.of("UTC"))).thenThrow(error);
 		mockMvc.perform(get("/api/fixtures").param("date", "2026-11-09"))
 				.andExpect(status().isBadGateway())
-				.andExpect(jsonPath("$.detail").value("Planul API-Sports nu permite accesul la data selectată."));
+				.andExpect(jsonPath("$.detail").value("Planul API-Sports nu permite accesul la data selectată."))
+				.andExpect(jsonPath("$.availableFrom").value("2026-11-10"))
+				.andExpect(jsonPath("$.availableTo").value("2026-11-11"));
 	}
 
 	@Test

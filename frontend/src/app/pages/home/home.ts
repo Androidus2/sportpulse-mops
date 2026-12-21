@@ -41,6 +41,7 @@ interface ScheduleState {
   loading: boolean;
   error: string | null;
   data: FixturesResponse | null;
+  availableDate?: string;
 }
 
 interface ScheduleMatch {
@@ -147,6 +148,7 @@ export class Home {
                   ? error.error.detail
                   : 'Programul meciurilor nu este disponibil momentan. Încercați din nou mai târziu.',
               data: null,
+              availableDate: this.nearestAvailableDate(date, error.error),
             }),
           ),
           finalize(() => this.highlightScores([])),
@@ -270,6 +272,37 @@ export class Home {
 
   protected retry(): void {
     this.reload.update((attempt) => attempt + 1);
+  }
+
+  private nearestAvailableDate(
+    selected: string,
+    error: { availableFrom?: unknown; availableTo?: unknown } | null,
+  ): string | undefined {
+    const from = error?.availableFrom;
+    const to = error?.availableTo;
+    if (
+      typeof from !== 'string' || typeof to !== 'string' ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) ||
+      from > to || (selected >= from && selected <= to)
+    ) return undefined;
+
+    const first = from > this.minDate() ? from : this.minDate();
+    const last = to < this.maxDate() ? to : this.maxDate();
+    if (first > last) return undefined;
+    const nearest = selected < first ? first : last;
+    try {
+      return shiftCalendarDate(nearest, 0) === nearest ? nearest : undefined;
+    } catch {
+      return undefined;
+    }
+  }
+
+  protected chooseAvailableDate(date: string): void {
+    this.selectedDateState.set(date === this.today() ? null : date);
+  }
+
+  protected availableDateLabel(date: string): string {
+    return calendarDateLabel(date, { day: 'numeric', month: 'long' });
   }
 
   protected openCalendar(input: HTMLInputElement): void {

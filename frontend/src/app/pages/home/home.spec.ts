@@ -13,6 +13,7 @@ import { Home } from './home';
 import { of } from 'rxjs';
 import { HealthService } from '../../services/health.service';
 import { TimezoneService } from '../../services/timezone.service';
+import { shiftCalendarDate } from '../../models/zoned-date';
 
 describe('Home schedule', () => {
   let fixture: ComponentFixture<Home>;
@@ -50,6 +51,29 @@ describe('Home schedule', () => {
     body().querySelectorAll<HTMLButtonElement>('.date-btn')[index].click();
     TestBed.tick();
   }
+
+  it('loads the nearest date available for the selected sport', () => {
+    scheduleRequest().flush(response());
+    sport.set('hockey');
+    TestBed.tick();
+    const hockey = scheduleRequest();
+    const today = hockey.request.params.get('date')!;
+    const availableFrom = shiftCalendarDate(today, 1);
+    hockey.flush(
+      { detail: 'Planul API-Sports limitează datele.', availableFrom, availableTo: shiftCalendarDate(today, 2) },
+      { status: 502, statusText: 'Bad Gateway' },
+    );
+    fixture.detectChanges();
+
+    const button = body().querySelector<HTMLButtonElement>('.retry-btn')!;
+    expect(button.textContent).toContain('Vezi programul din');
+    button.click();
+    TestBed.tick();
+    const available = scheduleRequest();
+    expect(available.request.params.get('sport')).toBe('hockey');
+    expect(available.request.params.get('date')).toBe(availableFrom);
+    available.flush(response());
+  });
 
   function response(): FixturesResponse {
     return {

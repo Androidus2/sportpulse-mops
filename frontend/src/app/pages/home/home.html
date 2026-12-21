@@ -83,7 +83,13 @@
     } @else if (schedule().error) {
       <div class="demo-notice" role="alert">
         <span>{{ schedule().error }}</span>
-        <button type="button" class="retry-btn" (click)="retry()">Reîncearcă</button>
+        @if (schedule().availableDate; as date) {
+          <button type="button" class="retry-btn" (click)="chooseAvailableDate(date)">
+            Vezi programul din {{ availableDateLabel(date) }}
+          </button>
+        } @else {
+          <button type="button" class="retry-btn" (click)="retry()">Reîncearcă</button>
+        }
       </div>
     } @else if (totalMatches() === 0) {
       <p class="demo-notice" role="status">Nu există meciuri pentru această zi.</p>

@@ -91,7 +91,7 @@ class ApiUsageReportServiceTests {
 				usage("2026-12-14", "football", 80)));
 		status("football", "{\"errors\":{\"access\":\"Your account is suspended\"},\"response\":[]}");
 		status("basketball", "{\"errors\":{\"token\":\"Error/Missing application key\"},\"response\":[]}");
-		when(client.status("hockey")).thenThrow(new IllegalStateException("API-Sports key is missing"));
+		when(client.status("hockey")).thenThrow(new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE));
 
 		var report = service.report();
 		var football = sport(report.sports(), "football");

@@ -12,6 +12,12 @@ public class ApiSportsConfig {
 	@Value("${apisports.key:}")
 	private String apiKey;
 
+	@Value("${API_SPORTS_BASKETBALL_KEY:}")
+	private String basketballKey;
+
+	@Value("${API_SPORTS_HOCKEY_KEY:}")
+	private String hockeyKey;
+
 	@Value("${apisports.football.host:v3.football.api-sports.io}")
 	private String footballHost;
 
@@ -29,8 +35,13 @@ public class ApiSportsConfig {
 		return new RestTemplate(factory);
 	}
 
-	public String getApiKey() {
-		return apiKey;
+	public String getApiKey(String sport) {
+		String sportKey = switch (sport) {
+			case "basketball" -> basketballKey;
+			case "hockey" -> hockeyKey;
+			default -> null;
+		};
+		return sportKey == null || sportKey.isBlank() ? apiKey : sportKey;
 	}
 
 	public String getFootballHost() {

@@ -18,7 +18,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.sportpulse.client.ApiSportsClient;
@@ -104,9 +106,9 @@ public class ApiUsageReportService {
 		JsonNode body;
 		try {
 			body = client.status(sport);
-		} catch (IllegalStateException e) {
-			return new ProviderStatus(null, null, "API-Sports key is missing".equals(e.getMessage()) ? KEY_MISSING
-					: STATUS_UNAVAILABLE);
+		} catch (ResponseStatusException e) {
+			return new ProviderStatus(null, null,
+					e.getStatusCode().equals(HttpStatus.SERVICE_UNAVAILABLE) ? KEY_MISSING : STATUS_UNAVAILABLE);
 		} catch (Exception e) {
 			log.warn("API-Sports status request failed for {} ({})", sport, e.getClass().getSimpleName());
 			return new ProviderStatus(null, null, STATUS_UNAVAILABLE);

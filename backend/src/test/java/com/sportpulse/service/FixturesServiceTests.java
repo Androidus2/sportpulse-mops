@@ -45,7 +45,7 @@ class FixturesServiceTests {
 		server = MockRestServiceServer.createServer(restTemplate);
 		service = new FixturesService(new ApiSportsClient(restTemplate, config, usage), repository);
 		when(config.getHost("football")).thenReturn("v3.football.api-sports.io");
-		when(config.getApiKey()).thenReturn("test-key");
+		when(config.getApiKey(anyString())).thenReturn("test-key");
 	}
 
 	@Test
@@ -171,7 +171,7 @@ class FixturesServiceTests {
 		expectResponse("{\"errors\":{\"plan\":\"Unavailable season\"},\"response\":[]}");
 		var error = assertThrows(ResponseStatusException.class, () -> service.getFixtures("football", DATE, ZONE));
 		assertEquals(502, error.getStatusCode().value());
-		assertEquals("Planul API-Sports nu permite accesul la data selectată.", error.getReason());
+		assertEquals("Planul API-Sports nu permite accesul la datele solicitate.", error.getReason());
 		verify(repository, never()).save(any());
 	}
 
